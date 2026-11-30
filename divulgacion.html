@@ -211,13 +211,20 @@
   </div>
 </section>
 
+<div class="wrap">
+  <div class="rb-toolbar">
+    <label class="rb-search"><span>⌕</span><input id="div-search" type="search" placeholder="Buscar por tema, palabra o pregunta..." autocomplete="off"></label>
+    <div class="rb-filters" id="div-filters"><button type="button" class="rb-filter active" data-filter="Todos">Todos</button><button type="button" class="rb-filter" data-filter="seguridad-social">Seguridad Social</button><button type="button" class="rb-filter" data-filter="fiscalidad">Fiscalidad</button><button type="button" class="rb-filter" data-filter="derechos-laborales">Derechos laborales</button></div>
+  </div>
+</div>
+
 <main>
   <section class="section" id="articulos">
     <div class="wrap">
       <div class="eyebrow">Artículos</div>
       <h2>Todo lo publicado</h2>
       <p class="section-intro">Cada artículo tiene su propia página, con preguntas frecuentes y ejemplos con números reales.</p>
-      <div class="card-grid">
+      <div class="card-grid" id="div-card-grid">
         <div class="card-col" data-cat="seguridad-social">
           <a class="block-link" data-cat="seguridad-social" href="divulgacion/por-que-me-descuentan-tanto-de-la-nomina.html">
             <div class="block-link-head"><span class="block-code mono">seguridad social</span></div>
@@ -338,6 +345,7 @@
             <span class="block-link-cta">Leer artículo →</span>
           </a>
         </div>
+        <div class="rb-empty" id="div-empty" hidden>No hay artículos que coincidan con la búsqueda.</div>
       </div>
     </div>
   </section>
@@ -390,6 +398,60 @@
 
 <script>
   if (typeof initZohoBooking === 'function') initZohoBooking();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var state = { filter: 'Todos', query: '' };
+  var columns = Array.prototype.slice.call(document.querySelectorAll('#div-card-grid .card-col'));
+  var emptyEl = document.getElementById('div-empty');
+
+  var columnData = columns.map(function(col){
+    var cards = Array.prototype.slice.call(col.querySelectorAll('.block-link'));
+    return {
+      el: col,
+      cards: cards,
+      cat: col.dataset.cat,
+      index: cards.map(function(card){ return (card.textContent || '').trim().toLowerCase().replace(/\s+/g, ' '); })
+    };
+  });
+
+  function render(){
+    var visible = 0;
+    columnData.forEach(function(col){
+      var catMatches = state.filter === 'Todos' || col.cat === state.filter;
+      var colVisible = 0;
+      col.cards.forEach(function(card, i){
+        var show = catMatches && (!state.query || col.index[i].indexOf(state.query) !== -1);
+        card.hidden = !show;
+        if (show) colVisible++;
+      });
+      col.el.hidden = colVisible === 0;
+      visible += colVisible;
+    });
+    if (emptyEl) emptyEl.hidden = visible !== 0;
+  }
+
+  var filtersEl = document.getElementById('div-filters');
+  if (filtersEl) {
+    filtersEl.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click', function(){
+        state.filter = b.dataset.filter;
+        filtersEl.querySelectorAll('button').forEach(function(x){ x.classList.toggle('active', x === b); });
+        render();
+      });
+    });
+  }
+
+  var searchEl = document.getElementById('div-search');
+  if (searchEl) {
+    searchEl.addEventListener('input', function(e){
+      state.query = e.target.value.trim().toLowerCase();
+      render();
+    });
+  }
+})();
 </script>
 
 <script defer src="/_vercel/insights/script.js"></script>
