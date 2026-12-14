@@ -1,0 +1,20 @@
+Hola {{NOMBRE}},
+
+Ya tienes listo tu portal de alumno. Es un espacio privado donde tendrás todo lo de nuestras clases en un solo sitio:
+
+- Calendario con las clases acordadas y su contenido.
+- Plan de formación, para ver por dónde vamos.
+- Materiales y enlaces.
+- Preguntas y temas: antes de cada clase puedes marcar hasta 3 temas que quieras tratar y dejarme tus dudas.
+- Respuestas: aquí recojo, ordenadas, las dudas que me envías.
+
+Entra aquí:
+{{ENLACE}}
+
+La contraseña te la envío por separado. Es un enlace personal, por favor no lo compartas. Y si tienes ejemplos de nóminas u otros documentos para las dudas, anonimízalos antes (nombres, DNI, IBAN).
+
+La invitación a cada clase te llegará a tu calendario, con el enlace de la videollamada.
+
+Un saludo,
+Salvador Fernández
+EntenderTuNómina · www.entendertunomina.com
