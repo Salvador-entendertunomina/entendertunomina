@@ -1,19 +1,41 @@
 <div class="hello">
   <p class="eyebrow">Portal del alumno</p>
   <h1>Hola, NOMBRE</h1>
-  <p>Aquí tienes tu plan de formación, el calendario de clases y los materiales. Lo iré actualizando después de cada clase.</p>
+  <p>Aquí tienes tu calendario de clases, tu plan de formación y los materiales. Lo iré actualizando después de cada clase.</p>
 </div>
 
-<h2>Próxima clase</h2>
-<div class="card">
-  <p class="eyebrow">DÍA · HORA</p>
-  <h3>Título de la clase</h3>
-  <p>Qué vamos a ver y qué conviene que traigas preparado.</p>
-  <a class="btn" href="https://ENLACE-VIDEOLLAMADA" target="_blank" rel="noopener">Entrar a la videollamada</a>
-</div>
+<section data-tab="Inicio">
+  <h2>Próxima clase</h2>
+  <div class="card">
+    <p class="eyebrow">DÍA · HORA</p>
+    <h3>Título de la clase</h3>
+    <p>Qué vamos a ver y qué conviene que traigas preparado.</p>
+    <p style="color:var(--ink-soft);font-size:.9rem;margin-bottom:0">El enlace de la videollamada te llega en la invitación a tu calendario.</p>
+  </div>
 
-<h2>Plan de formación</h2>
-<p>Marca de cada clase si está hecha (✔) o pendiente (○).</p>
+  <h2>Tareas pendientes</h2>
+  <div class="card"><ul><li>Pendiente de asignar.</li></ul></div>
+
+  <h2>¿Dudas?</h2>
+  <p>Escríbeme a <a href="mailto:salvador@entendertunomina.com">salvador@entendertunomina.com</a>.</p>
+</section>
+
+<section data-tab="Calendario">
+  <h2>Calendario de clases</h2>
+  <p>Pulsa en un día marcado para ver el detalle de esa clase. Cada clase confirmada te llega también como invitación a tu calendario.</p>
+  <div data-calendario></div>
+  <script type="application/json" data-clases>
+  [
+    {"fecha":"2026-12-16","hora":"18:00-19:00","titulo":"Clase 04","estado":"proxima","detalle":"Introducción al sistema de Seguridad Social: regímenes, altas y bajas y cómo se estructura la cotización."},
+    {"fecha":"2026-12-23","hora":"18:00-19:00","titulo":"Clase 05","estado":"proxima","detalle":"Actos de encuadramiento: inscripción de empresas, afiliación y altas."},
+    {"fecha":"2027-01-13","hora":"18:00-19:00","titulo":"Clase 06","estado":"provisional","detalle":"Por confirmar."}
+  ]
+  </script>
+</section>
+
+<section data-tab="Plan de formación">
+  <h2>Plan de formación</h2>
+  <p>✔ clase hecha · ○ pendiente. Es el recorrido general del curso.</p>
 <div class="card">
   <p class="eyebrow">BLOQUE 0</p>
   <h3>Fundamentos del Marco Laboral</h3>
@@ -93,74 +115,42 @@
     <li class="pending">○ <span class="mono">23</span> RETA: Régimen de Autónomos</li>
   </ul>
 </div>
+</section>
 
-<h2>Elige qué tratar en la próxima clase</h2>
-<p>Marca los temas que quieres ver y cuéntame cualquier duda o caso concreto. Lo reviso y preparo la clase con ello. <b>No incluyas datos personales reales</b> (nombres, DNI, IBAN): si tienes un ejemplo, anonimízalo.</p>
-<form data-solicitud data-token="__TOKEN__" data-clave="__CLAVE__" class="card solicitud">
-  <fieldset><legend><span class="mono">BLOQUE 0</span> · Fundamentos del Marco Laboral</legend>
-    <label><input type="checkbox" name="tema" value="01 · El Derecho del Trabajo"> <span class="mono">01</span> El Derecho del Trabajo</label>
-    <label><input type="checkbox" name="tema" value="02 · El contrato de trabajo y período de prueba"> <span class="mono">02</span> El contrato de trabajo y período de prueba</label>
-    <label><input type="checkbox" name="tema" value="03 · Modalidades contractuales y categoría profesional"> <span class="mono">03</span> Modalidades contractuales y categoría profesional</label>
-  </fieldset>
-  <fieldset><legend><span class="mono">BLOQUE 1</span> · El Sistema de Seguridad Social</legend>
-    <label><input type="checkbox" name="tema" value="04 · Introducción al sistema de SS"> <span class="mono">04</span> Introducción al sistema de SS</label>
-    <label><input type="checkbox" name="tema" value="05 · Actos de encuadramiento"> <span class="mono">05</span> Actos de encuadramiento</label>
-    <label><input type="checkbox" name="tema" value="06 · Obligación de cotizar y base de cotización"> <span class="mono">06</span> Obligación de cotizar y base de cotización</label>
-  </fieldset>
-  <fieldset><legend><span class="mono">BLOQUE 2</span> · Cotización y Nómina</legend>
-    <label><input type="checkbox" name="tema" value="07 · Tipos de cotización"> <span class="mono">07</span> Tipos de cotización</label>
-    <label><input type="checkbox" name="tema" value="08 · El salario"> <span class="mono">08</span> El salario</label>
-    <label><input type="checkbox" name="tema" value="09 · La nómina: estructura práctica"> <span class="mono">09</span> La nómina: estructura práctica</label>
-  </fieldset>
-  <fieldset><legend><span class="mono">BLOQUE 3</span> · Recaudación, Gestión e Impuestos</legend>
-    <label><input type="checkbox" name="tema" value="10 · Recaudación de cuotas SS"> <span class="mono">10</span> Recaudación de cuotas SS</label>
-    <label><input type="checkbox" name="tema" value="11 · Tiempo de trabajo y vacaciones"> <span class="mono">11</span> Tiempo de trabajo y vacaciones</label>
-    <label><input type="checkbox" name="tema" value="12 · IRPF y nóminas: Modelo 111 y 190"> <span class="mono">12</span> IRPF y nóminas: Modelo 111 y 190</label>
-  </fieldset>
-  <fieldset><legend><span class="mono">BLOQUE 4</span> · Prestaciones I: Incapacidades</legend>
-    <label><input type="checkbox" name="tema" value="13 · Acción protectora y accidentes de trabajo"> <span class="mono">13</span> Acción protectora y accidentes de trabajo</label>
-    <label><input type="checkbox" name="tema" value="14 · Incapacidad Temporal"> <span class="mono">14</span> Incapacidad Temporal</label>
-    <label><input type="checkbox" name="tema" value="15 · Nacimiento, cuidado del menor e Incapacidad Permanente"> <span class="mono">15</span> Nacimiento, cuidado del menor e Incapacidad Permanente</label>
-  </fieldset>
-  <fieldset><legend><span class="mono">BLOQUE 5</span> · Prestaciones II: Pensiones y Desempleo</legend>
-    <label><input type="checkbox" name="tema" value="16 · Jubilación"> <span class="mono">16</span> Jubilación</label>
-    <label><input type="checkbox" name="tema" value="17 · Muerte y supervivencia + Prestaciones familiares"> <span class="mono">17</span> Muerte y supervivencia + Prestaciones familiares</label>
-    <label><input type="checkbox" name="tema" value="18 · Desempleo: prestación contributiva y subsidio"> <span class="mono">18</span> Desempleo: prestación contributiva y subsidio</label>
-  </fieldset>
-  <fieldset><legend><span class="mono">BLOQUE 6</span> · Extinción del Contrato</legend>
-    <label><input type="checkbox" name="tema" value="19 · Extinción contractual (I)"> <span class="mono">19</span> Extinción contractual (I)</label>
-    <label><input type="checkbox" name="tema" value="20 · Extinción contractual (II): Despido disciplinario"> <span class="mono">20</span> Extinción contractual (II): Despido disciplinario</label>
-    <label><input type="checkbox" name="tema" value="21 · Extinción contractual (III): ERE, ERTE y finiquito"> <span class="mono">21</span> Extinción contractual (III): ERE, ERTE y finiquito</label>
-  </fieldset>
-  <fieldset><legend><span class="mono">BLOQUE 7</span> · Colectivo y Regímenes Especiales</legend>
-    <label><input type="checkbox" name="tema" value="22 · Negociación colectiva y representación"> <span class="mono">22</span> Negociación colectiva y representación</label>
-    <label><input type="checkbox" name="tema" value="23 · RETA: Régimen de Autónomos"> <span class="mono">23</span> RETA: Régimen de Autónomos</label>
-  </fieldset>
-  <label class="campo">Otro tema que no esté en la lista
-    <input type="text" name="otro_tema" maxlength="500" placeholder="Opcional">
-  </label>
-  <label class="campo">Preguntas o casos que quieras revisar
-    <textarea name="preguntas" rows="6" maxlength="5000" placeholder="Escribe aquí tus dudas, con el mayor detalle posible"></textarea>
-  </label>
-  <button class="btn" type="submit">Enviar</button>
-  <p class="msg" role="status"></p>
-</form>
+<section data-tab="Materiales">
+  <h2>Materiales</h2>
+  <div class="card">
+    <ul>
+      <li><a href="https://www.entendertunomina.com/biblioteca-red.html" target="_blank" rel="noopener">Biblioteca RED de EntenderTuNómina</a></li>
+      <li><a href="https://www.entendertunomina.com/herramientas.html" target="_blank" rel="noopener">Herramientas y calculadoras</a></li>
+      <li><a href="https://ENLACE" target="_blank" rel="noopener">Nombre del documento o diapositivas</a></li>
+    </ul>
+  </div>
+</section>
 
-<h2>Calendario</h2>
-<table>
-  <tr><th>Fecha</th><th>Clase</th><th>Notas</th></tr>
-  <tr><td>—</td><td>—</td><td>—</td></tr>
-</table>
-
-<h2>Materiales</h2>
-<div class="card">
-  <ul>
-    <li><a href="https://ENLACE" target="_blank" rel="noopener">Nombre del documento o recurso</a></li>
-  </ul>
-</div>
-
-<h2>Tareas</h2>
-<div class="card"><ul><li>Pendiente de asignar.</li></ul></div>
-
-<h2>¿Dudas?</h2>
-<p>Escríbeme a <a href="mailto:EMAIL">EMAIL</a>.</p>
+<section data-tab="Preguntas y temas">
+  <h2>¿Qué quieres tratar en la próxima clase?</h2>
+  <p>Marca hasta <b>3 temas</b> y, si quieres, déjame una duda o un caso concreto. Lo reviso y preparo la clase con ello. <b>No incluyas datos personales reales</b> (nombres, DNI, IBAN): si tienes un ejemplo, anonimízalo.</p>
+  <form data-solicitud data-token="__TOKEN__" data-clave="__CLAVE__" class="solicitud">
+    <div class="temas">
+      <label class="tema"><input type="checkbox" name="tema" value="La nómina: leerla y calcularla"><span>La nómina: leerla y calcularla</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Contratos y modalidades"><span>Contratos y modalidades</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Cotización a la Seguridad Social"><span>Cotización a la Seguridad Social</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Altas, bajas y Sistema RED"><span>Altas, bajas y Sistema RED</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Incapacidad temporal y prestaciones"><span>Incapacidad temporal y prestaciones</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Jornada, vacaciones y permisos"><span>Jornada, vacaciones y permisos</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="IRPF y retenciones"><span>IRPF y retenciones</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Despidos y finiquitos"><span>Despidos y finiquitos</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Convenios colectivos"><span>Convenios colectivos</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Autónomos (RETA)"><span>Autónomos (RETA)</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Casos prácticos de nóminas"><span>Casos prácticos de nóminas</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Dudas de mi trabajo o prácticas"><span>Dudas de mi trabajo o prácticas</span></label>
+    </div>
+    <p class="contador"></p>
+    <label class="campo">Duda o pregunta
+      <textarea name="preguntas" rows="4" maxlength="5000" placeholder="Escribe aquí tu duda o el caso que quieras revisar"></textarea>
+    </label>
+    <button class="btn" type="submit">Enviar</button>
+    <p class="msg" role="status"></p>
+  </form>
+</section>
