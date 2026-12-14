@@ -135,6 +135,16 @@ function shell(nombre, payload) {
   .tema.off{opacity:.45;cursor:not-allowed;}
   .contador{font-size:.84rem;color:var(--ink-soft);margin:0 0 18px;}
   #content form.solicitud{max-width:640px;}
+  /* Preguntas y respuestas */
+  #content details.qa{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:10px 0;}
+  #content details.qa summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:600;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;}
+  #content details.qa summary::-webkit-details-marker{display:none;}
+  #content details.qa summary::after{content:'+';font-size:1.3rem;line-height:1;color:var(--ledger);}
+  #content details.qa[open] summary::after{content:'–';}
+  #content details.qa .resp{padding:0 18px 16px;color:var(--ink);} #content details.qa .resp p{margin:.5em 0;}
+  #content details.qa .meta{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.06em;color:var(--ink-soft);}
+  #content .qa-vacio{color:var(--ink-soft);font-style:italic;}
+  #content .qa-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:var(--ink);border-radius:3px;padding:2px 6px;margin-right:8px;vertical-align:middle;}
   .foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}
 </style>
 </head>
