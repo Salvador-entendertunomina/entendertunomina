@@ -207,13 +207,12 @@ function shell(nombre, payload) {
   function qaItem(x){
     var d=document.createElement('details');d.className='qa';
     var sm=document.createElement('summary'),sp=document.createElement('span');
-    if(x.para_todos){var t=document.createElement('span');t.className='qa-tag';t.textContent='Para todos';sp.appendChild(t);}
-    sp.appendChild(document.createTextNode(x.pregunta));sm.appendChild(sp);d.appendChild(sm);
+        sp.appendChild(document.createTextNode(x.pregunta));sm.appendChild(sp);d.appendChild(sm);
     var r=document.createElement('div');r.className='resp';
     String(x.publicada||'').split(/\\n\\s*\\n/).forEach(function(par){if(!par.trim())return;var p=document.createElement('p');p.textContent=par.trim();r.appendChild(p);});
     if(x.etiqueta||x.published_at){var m=document.createElement('p');m.className='meta';
       var f=x.published_at?new Date(x.published_at):null,M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-      m.textContent=[x.etiqueta,x.mia&&x.para_todos?'Pregunta tuya':'',f?'Respondida el '+f.getDate()+' '+M[f.getMonth()]:''].filter(Boolean).join(' · ');r.appendChild(m);}
+      m.textContent=[x.etiqueta,f?'Respondida el '+f.getDate()+' '+M[f.getMonth()]:''].filter(Boolean).join(' · ');r.appendChild(m);}
     d.appendChild(r);return d;
   }
   async function loadRespuestas(box){
@@ -228,7 +227,7 @@ function shell(nombre, payload) {
       box.textContent='';
       if(!L.length){box.appendChild(nota('Todavía no hay nada en el foro. Cuando responda a tus dudas, aparecerán aquí.'));return;}
       var todos=L.filter(function(x){return x.para_todos;}),mias=L.filter(function(x){return !x.para_todos;});
-      if(todos.length){box.appendChild(h3('Para todos'));todos.forEach(function(x){box.appendChild(qaItem(x));});}
+      if(todos.length){box.appendChild(h3('Preguntas comunes'));todos.forEach(function(x){box.appendChild(qaItem(x));});}
       if(mias.length){box.appendChild(h3('Mis preguntas'));mias.forEach(function(x){box.appendChild(qaItem(x));});}
     }catch(e){box.textContent='';box.appendChild(nota('No se pudieron cargar las respuestas. Recarga la página en un momento.'));}
   }
