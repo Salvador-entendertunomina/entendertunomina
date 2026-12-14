@@ -259,7 +259,7 @@ function shell(nombre, payload) {
     e.preventDefault();err.textContent='';go.disabled=true;go.textContent='Comprobando…';
     await attempt(pw.value,false);go.disabled=false;go.textContent='Entrar';
   });
-  var saved=sessionStorage.getItem(key); if(saved) attempt(saved,true);
+  var saved=sessionStorage.getItem(key)||localStorage.getItem(key); if(saved) attempt(saved,true);
 })();
 </script>
 </body>
