@@ -175,6 +175,7 @@ function shell(nombre, payload) {
       '<div class="foot"><span>Contenido privado. Por favor, no compartas este enlace.</span><a href="#" id="salir">Cerrar sesión</a></div>';
     gate.style.display='none';content.style.display='block';
     content.querySelectorAll('form[data-solicitud]').forEach(wireForm);
+    content.querySelectorAll('[data-respuestas]').forEach(loadRespuestas);
     initCalendar();initTabs();
     document.getElementById('salir').addEventListener('click',function(e){e.preventDefault();sessionStorage.removeItem(key);location.reload();});
   }
@@ -201,6 +202,35 @@ function shell(nombre, payload) {
       }catch(err){msg.className='msg ko';msg.textContent='Sin conexión. Inténtalo de nuevo.';}
       btn.disabled=false;
     });
+  }
+  var RESP='https://fzyaxwjeolelgyiceado.supabase.co/functions/v1/respuestas-alumno';
+  function qaItem(x){
+    var d=document.createElement('details');d.className='qa';
+    var sm=document.createElement('summary'),sp=document.createElement('span');
+    if(x.importante){var t=document.createElement('span');t.className='qa-tag';t.textContent='Importante';sp.appendChild(t);}
+    sp.appendChild(document.createTextNode(x.pregunta));sm.appendChild(sp);d.appendChild(sm);
+    var r=document.createElement('div');r.className='resp';
+    String(x.publicada||'').split(/\\n\\s*\\n/).forEach(function(par){if(!par.trim())return;var p=document.createElement('p');p.textContent=par.trim();r.appendChild(p);});
+    if(x.etiqueta||x.published_at){var m=document.createElement('p');m.className='meta';
+      var f=x.published_at?new Date(x.published_at):null,M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+      m.textContent=[x.etiqueta,f?'Respondida el '+f.getDate()+' '+M[f.getMonth()]:''].filter(Boolean).join(' · ');r.appendChild(m);}
+    d.appendChild(r);return d;
+  }
+  async function loadRespuestas(box){
+    function h3(t){var e=document.createElement('h3');e.textContent=t;return e;}
+    function nota(t,c){var p=document.createElement('p');p.className=c||'qa-vacio';p.textContent=t;return p;}
+    box.textContent='';box.appendChild(nota('Cargando…'));
+    try{
+      var r=await fetch(RESP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:box.dataset.token,clave:box.dataset.clave})});
+      var j=await r.json().catch(function(){return {};});
+      if(!r.ok)throw new Error();
+      var L=j.respuestas||j||[];if(!Array.isArray(L))L=[];
+      box.textContent='';
+      if(!L.length){box.appendChild(nota('Todavía no hay respuestas publicadas. Cuando prepare las respuestas a tus dudas, aparecerán aquí.'));return;}
+      var imp=L.filter(function(x){return x.importante;}),otr=L.filter(function(x){return !x.importante;});
+      if(imp.length){box.appendChild(h3('Preguntas importantes'));imp.forEach(function(x){box.appendChild(qaItem(x));});}
+      if(otr.length){box.appendChild(h3(imp.length?'Otras preguntas':'Preguntas y respuestas'));otr.forEach(function(x){box.appendChild(qaItem(x));});}
+    }catch(e){box.textContent='';box.appendChild(nota('No se pudieron cargar las respuestas. Recarga la página en un momento.'));}
   }
   function initTabs(){
     var secs=[].slice.call(content.querySelectorAll('[data-tab]'));if(!secs.length)return;

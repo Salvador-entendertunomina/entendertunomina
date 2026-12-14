@@ -50,6 +50,9 @@
   table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px;} th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);}
   th{font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
   .st-proxima{color:var(--ledger);font-weight:600;} .st-provisional{color:#9a7424;font-weight:600;} .st-hecha{color:#8aa39b;}
+  .card textarea,.card input.t{width:100%;font:inherit;border:1px solid var(--line);border-radius:3px;padding:9px 10px;background:#fff;margin:4px 0 8px;}
+  .card textarea{min-height:120px;resize:vertical;}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:4px;font-size:.88rem;display:none;}
 </style>
 </head>
@@ -116,6 +119,28 @@
   }
   async function marcar(id,estado){var r=await call({accion:'estado',password:pw,id:id,estado:estado});if(r.ok){say(estado==='preparada'?'Marcada como preparada':'Archivada');cargar();}else say(r.data.error||'Error');}
 
+  async function crearResp(alumno_id,solicitud_id,pregunta){var r=await call({accion:'crear_respuesta',password:pw,alumno_id:alumno_id,solicitud_id:solicitud_id,pregunta:pregunta||''});if(r.ok){say('Borrador creado');cargar();}else say(r.data.error||'Error');}
+  async function guardarResp(x,q,b,imp,et,silencio){var r=await call({accion:'guardar_respuesta',password:pw,id:x.id,pregunta:q,borrador:b,importante:imp,etiqueta:et});if(!r.ok){say(r.data.error||'Error al guardar');return false;}if(!silencio)say('Borrador guardado');return true;}
+  async function accionResp(accion,id,msg){var r=await call({accion:accion,password:pw,id:id});if(r.ok){say(msg);cargar();}else say(r.data.error||'Error');}
+  function respCard(x,alumno){
+    var q=h('textarea',{style:'min-height:60px'});q.value=x.pregunta||'';
+    var b=h('textarea',{placeholder:'Escribe aquí la respuesta (deja una línea en blanco entre párrafos)'});b.value=x.borrador||'';
+    var et=h('input',{class:'t',type:'text',maxlength:'80',placeholder:'Etiqueta opcional (p. ej. Cotización)'});et.value=x.etiqueta||'';
+    var imp=h('input',{type:'checkbox'});imp.checked=!!x.importante;
+    var pub=x.estado==='publicada';
+    var cambios=pub&&x.publicada!==x.borrador?h('span',{class:'badge',style:'margin-left:6px',text:'Cambios sin publicar'}):null;
+    return h('div',{class:'card'},[
+      h('div',{class:'row'},[h('div',{},[h('b',{text:alumno?alumno.nombre:'Alumno'}),' ',h('span',{class:'badge '+(pub?'ok':''),text:pub?'Publicada':'Borrador'}),cambios]),
+        h('div',{},[h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Borrar',onclick:function(){if(confirm('¿Borrar esta respuesta?'))accionResp('borrar_respuesta',x.id,'Borrada');}})])]),
+      h('div',{class:'lbl',text:'Pregunta (como la verá el alumno)'}),q,
+      h('div',{class:'lbl',text:'Respuesta'}),b,
+      h('div',{class:'row'},[h('label',{},[imp,' Importante / común a todos']),et]),
+      h('div',{style:'margin-top:8px'},[
+        h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Guardar borrador',onclick:function(){guardarResp(x,q.value,b.value,imp.checked,et.value).then(function(ok){if(ok)cargar();});}}),' ',
+        h('button',{class:'btn btn-sm',type:'button',text:pub?'Publicar cambios':'Publicar al alumno',onclick:async function(){if(await guardarResp(x,q.value,b.value,imp.checked,et.value,true))accionResp('publicar_respuesta',x.id,'Publicada: el alumno ya la ve');}}),' ',
+        pub?h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Retirar',onclick:function(){accionResp('retirar_respuesta',x.id,'Retirada (vuelve a borrador)');}}):null])
+    ]);
+  }
   function solicitud(s,alumno,acciones){
     var chips=(s.temas||[]).map(function(t){return h('span',{class:'chip',text:t});});
     return h('div',{class:'card'},[
@@ -143,8 +168,16 @@
     app.appendChild(h('h2',{class:'sec',text:'Solicitudes nuevas'}));
     if(!nuevas.length)app.appendChild(h('p',{class:'muted',text:'No hay solicitudes pendientes.'}));
     nuevas.forEach(function(s){app.appendChild(solicitud(s,byId[s.alumno_id],[
-      h('button',{class:'btn btn-sm',type:'button',text:'Marcar preparada',onclick:function(){marcar(s.id,'preparada');}}),' ',
+      h('button',{class:'btn btn-sm',type:'button',text:'Crear respuesta',onclick:function(){crearResp(s.alumno_id,s.id,s.preguntas);}}),' ',
+      h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Marcar preparada',onclick:function(){marcar(s.id,'preparada');}}),' ',
       h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Archivar',onclick:function(){marcar(s.id,'archivada');}})]));});
+
+    var resp=datos.respuestas||[];
+    var bor=resp.filter(function(x){return x.estado!=='publicada';}),pubs=resp.filter(function(x){return x.estado==='publicada';});
+    app.appendChild(h('h2',{class:'sec',text:'Respuestas por revisar ('+bor.length+')'}));
+    if(!bor.length)app.appendChild(h('p',{class:'muted',text:'No hay borradores. Pídeme que prepare respuestas a las solicitudes nuevas.'}));
+    bor.forEach(function(x){app.appendChild(respCard(x,byId[x.alumno_id]));});
+    if(pubs.length){var dp=h('details',{open:'open'},[h('summary',{text:'Respuestas publicadas ('+pubs.length+')'})]);pubs.forEach(function(x){dp.appendChild(respCard(x,byId[x.alumno_id]));});app.appendChild(dp);}
 
     app.appendChild(h('h2',{class:'sec',text:'Alumnos'}));
     datos.alumnos.forEach(function(a){
