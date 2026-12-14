@@ -94,6 +94,58 @@
   </ul>
 </div>
 
+<h2>Elige qué tratar en la próxima clase</h2>
+<p>Marca los temas que quieres ver y cuéntame cualquier duda o caso concreto. Lo reviso y preparo la clase con ello. <b>No incluyas datos personales reales</b> (nombres, DNI, IBAN): si tienes un ejemplo, anonimízalo.</p>
+<form data-solicitud data-token="__TOKEN__" data-clave="__CLAVE__" class="card solicitud">
+  <fieldset><legend><span class="mono">BLOQUE 0</span> · Fundamentos del Marco Laboral</legend>
+    <label><input type="checkbox" name="tema" value="01 · El Derecho del Trabajo"> <span class="mono">01</span> El Derecho del Trabajo</label>
+    <label><input type="checkbox" name="tema" value="02 · El contrato de trabajo y período de prueba"> <span class="mono">02</span> El contrato de trabajo y período de prueba</label>
+    <label><input type="checkbox" name="tema" value="03 · Modalidades contractuales y categoría profesional"> <span class="mono">03</span> Modalidades contractuales y categoría profesional</label>
+  </fieldset>
+  <fieldset><legend><span class="mono">BLOQUE 1</span> · El Sistema de Seguridad Social</legend>
+    <label><input type="checkbox" name="tema" value="04 · Introducción al sistema de SS"> <span class="mono">04</span> Introducción al sistema de SS</label>
+    <label><input type="checkbox" name="tema" value="05 · Actos de encuadramiento"> <span class="mono">05</span> Actos de encuadramiento</label>
+    <label><input type="checkbox" name="tema" value="06 · Obligación de cotizar y base de cotización"> <span class="mono">06</span> Obligación de cotizar y base de cotización</label>
+  </fieldset>
+  <fieldset><legend><span class="mono">BLOQUE 2</span> · Cotización y Nómina</legend>
+    <label><input type="checkbox" name="tema" value="07 · Tipos de cotización"> <span class="mono">07</span> Tipos de cotización</label>
+    <label><input type="checkbox" name="tema" value="08 · El salario"> <span class="mono">08</span> El salario</label>
+    <label><input type="checkbox" name="tema" value="09 · La nómina: estructura práctica"> <span class="mono">09</span> La nómina: estructura práctica</label>
+  </fieldset>
+  <fieldset><legend><span class="mono">BLOQUE 3</span> · Recaudación, Gestión e Impuestos</legend>
+    <label><input type="checkbox" name="tema" value="10 · Recaudación de cuotas SS"> <span class="mono">10</span> Recaudación de cuotas SS</label>
+    <label><input type="checkbox" name="tema" value="11 · Tiempo de trabajo y vacaciones"> <span class="mono">11</span> Tiempo de trabajo y vacaciones</label>
+    <label><input type="checkbox" name="tema" value="12 · IRPF y nóminas: Modelo 111 y 190"> <span class="mono">12</span> IRPF y nóminas: Modelo 111 y 190</label>
+  </fieldset>
+  <fieldset><legend><span class="mono">BLOQUE 4</span> · Prestaciones I: Incapacidades</legend>
+    <label><input type="checkbox" name="tema" value="13 · Acción protectora y accidentes de trabajo"> <span class="mono">13</span> Acción protectora y accidentes de trabajo</label>
+    <label><input type="checkbox" name="tema" value="14 · Incapacidad Temporal"> <span class="mono">14</span> Incapacidad Temporal</label>
+    <label><input type="checkbox" name="tema" value="15 · Nacimiento, cuidado del menor e Incapacidad Permanente"> <span class="mono">15</span> Nacimiento, cuidado del menor e Incapacidad Permanente</label>
+  </fieldset>
+  <fieldset><legend><span class="mono">BLOQUE 5</span> · Prestaciones II: Pensiones y Desempleo</legend>
+    <label><input type="checkbox" name="tema" value="16 · Jubilación"> <span class="mono">16</span> Jubilación</label>
+    <label><input type="checkbox" name="tema" value="17 · Muerte y supervivencia + Prestaciones familiares"> <span class="mono">17</span> Muerte y supervivencia + Prestaciones familiares</label>
+    <label><input type="checkbox" name="tema" value="18 · Desempleo: prestación contributiva y subsidio"> <span class="mono">18</span> Desempleo: prestación contributiva y subsidio</label>
+  </fieldset>
+  <fieldset><legend><span class="mono">BLOQUE 6</span> · Extinción del Contrato</legend>
+    <label><input type="checkbox" name="tema" value="19 · Extinción contractual (I)"> <span class="mono">19</span> Extinción contractual (I)</label>
+    <label><input type="checkbox" name="tema" value="20 · Extinción contractual (II): Despido disciplinario"> <span class="mono">20</span> Extinción contractual (II): Despido disciplinario</label>
+    <label><input type="checkbox" name="tema" value="21 · Extinción contractual (III): ERE, ERTE y finiquito"> <span class="mono">21</span> Extinción contractual (III): ERE, ERTE y finiquito</label>
+  </fieldset>
+  <fieldset><legend><span class="mono">BLOQUE 7</span> · Colectivo y Regímenes Especiales</legend>
+    <label><input type="checkbox" name="tema" value="22 · Negociación colectiva y representación"> <span class="mono">22</span> Negociación colectiva y representación</label>
+    <label><input type="checkbox" name="tema" value="23 · RETA: Régimen de Autónomos"> <span class="mono">23</span> RETA: Régimen de Autónomos</label>
+  </fieldset>
+  <label class="campo">Otro tema que no esté en la lista
+    <input type="text" name="otro_tema" maxlength="500" placeholder="Opcional">
+  </label>
+  <label class="campo">Preguntas o casos que quieras revisar
+    <textarea name="preguntas" rows="6" maxlength="5000" placeholder="Escribe aquí tus dudas, con el mayor detalle posible"></textarea>
+  </label>
+  <button class="btn" type="submit">Enviar</button>
+  <p class="msg" role="status"></p>
+</form>
+
 <h2>Calendario</h2>
 <table>
   <tr><th>Fecha</th><th>Clase</th><th>Notas</th></tr>

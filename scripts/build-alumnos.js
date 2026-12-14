@@ -99,6 +99,13 @@ function shell(nombre, payload) {
   #content table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card);border:1px solid var(--line);}
   #content th,#content td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);}
   #content th{background:var(--paper-deep);font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;}
+  #content fieldset{border:1px solid var(--line);border-radius:4px;margin:0 0 14px;padding:12px 16px;background:#fff;}
+  #content legend{font-family:'Fraunces',serif;font-weight:600;padding:0 6px;}
+  #content fieldset label{display:block;padding:5px 0;cursor:pointer;font-size:.95rem;}
+  #content fieldset input[type=checkbox]{margin-right:8px;accent-color:var(--ledger);}
+  #content .campo{display:block;margin:16px 0;font-weight:600;font-size:.92rem;}
+  #content .campo input,#content .campo textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;font:inherit;font-weight:400;border:1px solid var(--line);border-radius:3px;background:#fff;}
+  #content .msg{min-height:1.3em;margin:12px 0 0;font-size:.92rem;} #content .msg.ok{color:var(--ledger);} #content .msg.ko{color:var(--brick);}
   .foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}
 </style>
 </head>
@@ -128,7 +135,25 @@ function shell(nombre, payload) {
     content.innerHTML=new TextDecoder().decode(plain)+
       '<div class="foot"><span>Contenido privado. Por favor, no compartas este enlace.</span><a href="#" id="salir">Cerrar sesión</a></div>';
     gate.style.display='none';content.style.display='block';
+    content.querySelectorAll('form[data-solicitud]').forEach(wireForm);
     document.getElementById('salir').addEventListener('click',function(e){e.preventDefault();sessionStorage.removeItem(key);location.reload();});
+  }
+  var ENDPOINT='https://fzyaxwjeolelgyiceado.supabase.co/functions/v1/enviar-solicitud';
+  function wireForm(form){
+    var msg=form.querySelector('.msg'),btn=form.querySelector('button[type=submit]');
+    form.addEventListener('submit',async function(e){
+      e.preventDefault();msg.className='msg';msg.textContent='';btn.disabled=true;
+      var body={token:form.dataset.token,clave:form.dataset.clave,
+        temas:[].map.call(form.querySelectorAll('input[name=tema]:checked'),function(i){return i.value;}),
+        otro_tema:form.elements.otro_tema.value,preguntas:form.elements.preguntas.value};
+      try{
+        var r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        var j=await r.json().catch(function(){return {};});
+        if(r.ok){msg.className='msg ok';msg.textContent='¡Enviado! Lo reviso y preparo la clase con ello.';form.reset();}
+        else{msg.className='msg ko';msg.textContent=j.error||'No se pudo enviar. Inténtalo de nuevo.';}
+      }catch(err){msg.className='msg ko';msg.textContent='Sin conexión. Inténtalo de nuevo.';}
+      btn.disabled=false;
+    });
   }
   async function attempt(password,silent){
     try{ await open(password); sessionStorage.setItem(key,password); return true; }
@@ -156,11 +181,18 @@ if (cmd === 'crear') {
   if (password.length < 8) { console.error('La contraseña debe tener al menos 8 caracteres.'); process.exit(1); }
   const token = arg('token') || crypto.randomBytes(12).toString('hex');
   if (!/^[a-f0-9]{16,}$/.test(token)) { console.error('Token no válido (hex, mínimo 16 caracteres).'); process.exit(1); }
-  const html = fs.readFileSync(file, 'utf8');
+  let html = fs.readFileSync(file, 'utf8');
+  html = html.split('__TOKEN__').join(token);
+  if (html.includes('__CLAVE__')) html = html.split('__CLAVE__').join(crypto.randomBytes(16).toString('hex'));
+  const km = html.match(/data-clave="([a-f0-9]{32})"/);
   const dir = path.join(OUT, token);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), shell(nombre, encrypt(html, password)));
   console.log('OK  https://www.entendertunomina.com/alumnos/' + token + '/');
+  if (km) {
+    const hash = crypto.createHash('sha256').update(km[1]).digest('hex');
+    console.log('ALUMNO_SQL  insert into public.alumnos (token, nombre, clave_hash) values (\'' + token + '\', \'' + nombre.replace(/'/g, "''") + '\', \'' + hash + '\') on conflict (token) do update set nombre = excluded.nombre, clave_hash = excluded.clave_hash;');
+  }
 } else if (cmd === 'extraer') {
   const token = process.argv[3];
   const password = arg('password');
