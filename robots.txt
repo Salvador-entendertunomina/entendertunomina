@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /alumnos/
 
 Sitemap: https://www.entendertunomina.com/sitemap.xml

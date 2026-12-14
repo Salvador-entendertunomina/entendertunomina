@@ -15,5 +15,20 @@
       "destination": "/divulgacion/por-que-cambia-el-irpf-cada-ano.html",
       "permanent": true
     }
+  ],
+  "headers": [
+    {
+      "source": "/alumnos/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
   ]
 }

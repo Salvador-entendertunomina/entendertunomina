@@ -1,0 +1,174 @@
+#!/usr/bin/env node
+/*
+ * Portal del alumno: genera una página cifrada (AES-256-GCM, clave derivada
+ * con PBKDF2) en /alumnos/<token>/index.html.
+ *
+ *  - El contenido NUNCA se guarda en claro en el repositorio (que es público).
+ *  - Solo entra quien tenga el enlace (token) Y la contraseña.
+ *
+ * Uso:
+ *   node scripts/build-alumnos.js crear   <contenido.html> --nombre "Ana" --password "xxx" [--token abc123]
+ *   node scripts/build-alumnos.js extraer <token> --password "xxx" [> contenido.html]
+ *
+ * "crear" con un --token existente actualiza esa página (mismo enlace).
+ * Para editar: "extraer", cambia el HTML, y "crear" otra vez con el mismo --token.
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, 'alumnos');
+const ITER = 250000;
+
+function arg(name) {
+  const i = process.argv.indexOf('--' + name);
+  return i > -1 ? process.argv[i + 1] : undefined;
+}
+function deriveKey(password, salt) {
+  return crypto.pbkdf2Sync(password, salt, ITER, 32, 'sha256');
+}
+function encrypt(plain, password) {
+  const salt = crypto.randomBytes(16);
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', deriveKey(password, salt), iv);
+  const ct = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
+  // Web Crypto espera el tag de autenticación al final del texto cifrado
+  return {
+    s: salt.toString('base64'),
+    i: iv.toString('base64'),
+    d: Buffer.concat([ct, c.getAuthTag()]).toString('base64'),
+    n: ITER,
+  };
+}
+function decrypt(p, password) {
+  const salt = Buffer.from(p.s, 'base64');
+  const iv = Buffer.from(p.i, 'base64');
+  const all = Buffer.from(p.d, 'base64');
+  const d = crypto.createDecipheriv('aes-256-gcm', deriveKey(password, salt), iv);
+  d.setAuthTag(all.subarray(all.length - 16));
+  return Buffer.concat([d.update(all.subarray(0, all.length - 16)), d.final()]).toString('utf8');
+}
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+function shell(nombre, payload) {
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+<title>Portal del alumno — EntenderTuNomina</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  :root{--ink:#182B3A;--ink-soft:#3E5164;--paper:#E9E7DE;--paper-deep:#DFDCCF;--card:#FBFAF6;--ledger:#2F5D50;--ledger-deep:#20463B;--gold:#C79A45;--brick:#AE4A30;--line:rgba(24,43,58,0.14);--shadow:0 18px 40px -20px rgba(24,43,58,0.35);}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;}
+  h1,h2,h3{font-family:'Fraunces',serif;margin:0 0 .4em;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  header{background:rgba(31,54,77,0.96);border-bottom:1px solid rgba(255,255,255,.12);}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;max-width:960px;margin:0 auto;}
+  .brand{font-family:'Fraunces',serif;font-weight:600;font-size:1.1rem;color:#F3F1E8;text-decoration:none;display:flex;align-items:baseline;gap:.5em;}
+  .tag{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gold);letter-spacing:.14em;font-weight:600;border:1px solid var(--gold);padding:2px 6px;border-radius:3px;}
+  main{max-width:960px;margin:0 auto;padding:48px 28px 80px;}
+  .btn{font-family:inherit;font-weight:600;font-size:.9rem;padding:11px 22px;border-radius:3px;border:1px solid transparent;background:var(--ledger);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;}
+  .btn:hover{background:var(--ledger-deep);}
+  .btn-ghost{background:transparent;border-color:var(--ink);color:var(--ink);}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper);}
+  /* Acceso */
+  #gate{max-width:420px;margin:56px auto 0;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:32px;}
+  #gate h1{font-size:1.6rem;} #gate p{color:var(--ink-soft);font-size:.94rem;margin:0 0 18px;}
+  #gate input{width:100%;padding:11px 12px;font:inherit;border:1px solid var(--line);border-radius:3px;background:#fff;margin-bottom:14px;}
+  #gate input:focus{outline:2px solid var(--ledger);border-color:transparent;}
+  #err{color:var(--brick);font-size:.88rem;min-height:1.3em;margin:-4px 0 10px;}
+  /* Contenido del alumno */
+  #content{display:none;}
+  #content .hello{margin-bottom:32px;} #content .hello h1{font-size:clamp(1.8rem,4vw,2.5rem);}
+  #content .hello p{color:var(--ink-soft);max-width:60ch;}
+  #content h2{font-size:1.5rem;margin-top:44px;padding-bottom:8px;border-bottom:1px solid var(--line);}
+  #content h3{font-size:1.1rem;margin-top:22px;}
+  #content a{color:var(--ledger);}
+  #content a.btn{color:#fff;} #content a.btn-ghost{color:var(--ink);}
+  #content .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 24px;margin:14px 0;box-shadow:0 8px 24px -18px rgba(24,43,58,.3);}
+  #content .card h3{margin-top:0;}
+  #content .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ledger);font-weight:600;}
+  #content ul,#content ol{padding-left:1.2em;} #content li{margin:.3em 0;}
+  #content .done{color:var(--ledger);} #content .pending{color:var(--ink-soft);}
+  #content table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card);border:1px solid var(--line);}
+  #content th,#content td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);}
+  #content th{background:var(--paper-deep);font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;}
+  .foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="/">EntenderTuNomina <span class="tag">ALUMNOS</span></a></div></header>
+<main>
+  <form id="gate" autocomplete="off">
+    <h1>Portal del alumno</h1>
+    <p>${esc(nombre ? 'Hola, ' + nombre + '. ' : '')}Introduce tu contraseña para ver tu plan de formación y materiales.</p>
+    <input type="password" id="pw" placeholder="Contraseña" autocomplete="current-password" required autofocus>
+    <div id="err" role="alert"></div>
+    <button class="btn" type="submit" id="go">Entrar</button>
+  </form>
+  <div id="content"></div>
+</main>
+<script>
+(function(){
+  var P=${JSON.stringify(payload)};
+  var key='alumno-pw:'+location.pathname;
+  var gate=document.getElementById('gate'),content=document.getElementById('content'),
+      err=document.getElementById('err'),pw=document.getElementById('pw'),go=document.getElementById('go');
+  function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+  async function open(password){
+    var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+    var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:P.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},k,b64(P.d));
+    content.innerHTML=new TextDecoder().decode(plain)+
+      '<div class="foot"><span>Contenido privado. Por favor, no compartas este enlace.</span><a href="#" id="salir">Cerrar sesión</a></div>';
+    gate.style.display='none';content.style.display='block';
+    document.getElementById('salir').addEventListener('click',function(e){e.preventDefault();sessionStorage.removeItem(key);location.reload();});
+  }
+  async function attempt(password,silent){
+    try{ await open(password); sessionStorage.setItem(key,password); return true; }
+    catch(e){ if(!silent) err.textContent='Contraseña incorrecta.'; return false; }
+  }
+  if(!window.crypto||!crypto.subtle){err.textContent='Tu navegador no es compatible. Prueba con uno actualizado.';}
+  gate.addEventListener('submit',async function(e){
+    e.preventDefault();err.textContent='';go.disabled=true;go.textContent='Comprobando…';
+    await attempt(pw.value,false);go.disabled=false;go.textContent='Entrar';
+  });
+  var saved=sessionStorage.getItem(key); if(saved) attempt(saved,true);
+})();
+</script>
+</body>
+</html>
+`;
+}
+
+const cmd = process.argv[2];
+if (cmd === 'crear') {
+  const file = process.argv[3];
+  const nombre = arg('nombre') || '';
+  const password = arg('password');
+  if (!file || !password) { console.error('Uso: crear <contenido.html> --nombre "Ana" --password "xxx" [--token abc]'); process.exit(1); }
+  if (password.length < 8) { console.error('La contraseña debe tener al menos 8 caracteres.'); process.exit(1); }
+  const token = arg('token') || crypto.randomBytes(12).toString('hex');
+  if (!/^[a-f0-9]{16,}$/.test(token)) { console.error('Token no válido (hex, mínimo 16 caracteres).'); process.exit(1); }
+  const html = fs.readFileSync(file, 'utf8');
+  const dir = path.join(OUT, token);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), shell(nombre, encrypt(html, password)));
+  console.log('OK  https://www.entendertunomina.com/alumnos/' + token + '/');
+} else if (cmd === 'extraer') {
+  const token = process.argv[3];
+  const password = arg('password');
+  const f = path.join(OUT, token || '', 'index.html');
+  if (!token || !password || !fs.existsSync(f)) { console.error('Uso: extraer <token> --password "xxx"'); process.exit(1); }
+  const m = fs.readFileSync(f, 'utf8').match(/var P=(\{.*?\});\n/);
+  try { process.stdout.write(decrypt(JSON.parse(m[1]), password)); }
+  catch (e) { console.error('Contraseña incorrecta.'); process.exit(1); }
+} else {
+  console.error('Comandos: crear | extraer'); process.exit(1);
+}
