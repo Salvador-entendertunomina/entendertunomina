@@ -122,23 +122,33 @@
   async function crearResp(alumno_id,solicitud_id,pregunta){var r=await call({accion:'crear_respuesta',password:pw,alumno_id:alumno_id,solicitud_id:solicitud_id,pregunta:pregunta||''});if(r.ok){say('Borrador creado');cargar();}else say(r.data.error||'Error');}
   async function guardarResp(x,q,b,imp,et,silencio){var r=await call({accion:'guardar_respuesta',password:pw,id:x.id,pregunta:q,borrador:b,importante:imp,etiqueta:et});if(!r.ok){say(r.data.error||'Error al guardar');return false;}if(!silencio)say('Borrador guardado');return true;}
   async function accionResp(accion,id,msg){var r=await call({accion:accion,password:pw,id:id});if(r.ok){say(msg);cargar();}else say(r.data.error||'Error');}
+  var editando={};
   function respCard(x,alumno){
+    var pub=x.estado==='publicada',ed=!!editando[x.id];
+    var cambios=pub&&x.publicada!==x.borrador?h('span',{class:'badge',style:'margin-left:6px',text:'Cambios sin publicar'}):null;
+    var cab=h('div',{class:'row'},[h('div',{},[h('b',{text:alumno?alumno.nombre:'Alumno'}),' ',h('span',{class:'badge '+(pub?'ok':''),text:pub?'Publicada':'Borrador'}),cambios,x.importante?h('span',{class:'badge ok',style:'margin-left:6px',text:'Importante'}):null,x.etiqueta?h('span',{class:'muted',text:'  ·  '+x.etiqueta}):null]),
+      h('div',{},[h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Borrar',onclick:function(){if(confirm('¿Borrar esta respuesta?'))accionResp('borrar_respuesta',x.id,'Borrada');}})])]);
+    if(!ed){
+      var acc=[];
+      if(!pub||cambios)acc.push(h('button',{class:'btn btn-sm',type:'button',text:pub?'Aceptar y publicar cambios':'Aceptar y publicar',onclick:function(){if(confirm('¿Publicar esta respuesta? El alumno la verá al instante.'))accionResp('publicar_respuesta',x.id,'Publicada: el alumno ya la ve');}}),' ');
+      acc.push(h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Editar',onclick:function(){editando[x.id]=true;pintar();}}),' ');
+      if(pub)acc.push(h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Retirar',onclick:function(){accionResp('retirar_respuesta',x.id,'Retirada (vuelve a borrador)');}}));
+      return h('div',{class:'card'},[cab,
+        h('div',{class:'lbl',text:'Pregunta (como la verá el alumno)'}),h('div',{class:'quote',text:x.pregunta||'(sin pregunta)'}),
+        h('div',{class:'lbl',text:'Respuesta'}),h('div',{class:'quote',text:x.borrador||'(sin respuesta)'}),
+        h('div',{style:'margin-top:8px'},acc)]);
+    }
     var q=h('textarea',{style:'min-height:60px'});q.value=x.pregunta||'';
     var b=h('textarea',{placeholder:'Escribe aquí la respuesta (deja una línea en blanco entre párrafos)'});b.value=x.borrador||'';
     var et=h('input',{class:'t',type:'text',maxlength:'80',placeholder:'Etiqueta opcional (p. ej. Cotización)'});et.value=x.etiqueta||'';
     var imp=h('input',{type:'checkbox'});imp.checked=!!x.importante;
-    var pub=x.estado==='publicada';
-    var cambios=pub&&x.publicada!==x.borrador?h('span',{class:'badge',style:'margin-left:6px',text:'Cambios sin publicar'}):null;
-    return h('div',{class:'card'},[
-      h('div',{class:'row'},[h('div',{},[h('b',{text:alumno?alumno.nombre:'Alumno'}),' ',h('span',{class:'badge '+(pub?'ok':''),text:pub?'Publicada':'Borrador'}),cambios]),
-        h('div',{},[h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Borrar',onclick:function(){if(confirm('¿Borrar esta respuesta?'))accionResp('borrar_respuesta',x.id,'Borrada');}})])]),
+    return h('div',{class:'card'},[cab,
       h('div',{class:'lbl',text:'Pregunta (como la verá el alumno)'}),q,
       h('div',{class:'lbl',text:'Respuesta'}),b,
       h('div',{class:'row'},[h('label',{},[imp,' Importante / común a todos']),et]),
       h('div',{style:'margin-top:8px'},[
-        h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Guardar borrador',onclick:function(){guardarResp(x,q.value,b.value,imp.checked,et.value).then(function(ok){if(ok)cargar();});}}),' ',
-        h('button',{class:'btn btn-sm',type:'button',text:pub?'Publicar cambios':'Publicar al alumno',onclick:async function(){if(await guardarResp(x,q.value,b.value,imp.checked,et.value,true))accionResp('publicar_respuesta',x.id,'Publicada: el alumno ya la ve');}}),' ',
-        pub?h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Retirar',onclick:function(){accionResp('retirar_respuesta',x.id,'Retirada (vuelve a borrador)');}}):null])
+        h('button',{class:'btn btn-sm',type:'button',text:'Guardar cambios',onclick:function(){guardarResp(x,q.value,b.value,imp.checked,et.value).then(function(ok){if(ok){delete editando[x.id];cargar();}});}}),' ',
+        h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Cancelar',onclick:function(){delete editando[x.id];pintar();}})])
     ]);
   }
   function solicitud(s,alumno,acciones){
