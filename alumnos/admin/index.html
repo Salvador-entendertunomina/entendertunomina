@@ -126,7 +126,7 @@
   function respCard(x,alumno){
     var pub=x.estado==='publicada',ed=!!editando[x.id];
     var cambios=pub&&x.publicada!==x.borrador?h('span',{class:'badge',style:'margin-left:6px',text:'Cambios sin publicar'}):null;
-    var cab=h('div',{class:'row'},[h('div',{},[h('b',{text:alumno?alumno.nombre:'Alumno'}),' ',h('span',{class:'badge '+(pub?'ok':''),text:pub?'Publicada':'Borrador'}),cambios,x.importante?h('span',{class:'badge ok',style:'margin-left:6px',text:'Importante'}):null,x.etiqueta?h('span',{class:'muted',text:'  ·  '+x.etiqueta}):null]),
+    var cab=h('div',{class:'row'},[h('div',{},[h('b',{text:alumno?alumno.nombre:'Alumno'}),' ',h('span',{class:'badge '+(pub?'ok':''),text:pub?'Publicada':'Borrador'}),cambios,x.importante?h('span',{class:'badge ok',style:'margin-left:6px',text:'Para todos'}):null,x.etiqueta?h('span',{class:'muted',text:'  ·  '+x.etiqueta}):null]),
       h('div',{},[h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Borrar',onclick:function(){if(confirm('¿Borrar esta respuesta?'))accionResp('borrar_respuesta',x.id,'Borrada');}})])]);
     if(!ed){
       var acc=[];
@@ -134,7 +134,7 @@
       acc.push(h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Editar',onclick:function(){editando[x.id]=true;pintar();}}),' ');
       if(pub)acc.push(h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Retirar',onclick:function(){accionResp('retirar_respuesta',x.id,'Retirada (vuelve a borrador)');}}));
       return h('div',{class:'card'},[cab,
-        h('div',{class:'lbl',text:'Pregunta (como la verá el alumno)'}),h('div',{class:'quote',text:x.pregunta||'(sin pregunta)'}),
+        h('div',{class:'lbl',text:'Pregunta (como la verán; sin datos personales)'}),h('div',{class:'quote',text:x.pregunta||'(sin pregunta)'}),
         h('div',{class:'lbl',text:'Respuesta'}),h('div',{class:'quote',text:x.borrador||'(sin respuesta)'}),
         h('div',{style:'margin-top:8px'},acc)]);
     }
@@ -143,9 +143,9 @@
     var et=h('input',{class:'t',type:'text',maxlength:'80',placeholder:'Etiqueta opcional (p. ej. Cotización)'});et.value=x.etiqueta||'';
     var imp=h('input',{type:'checkbox'});imp.checked=!!x.importante;
     return h('div',{class:'card'},[cab,
-      h('div',{class:'lbl',text:'Pregunta (como la verá el alumno)'}),q,
+      h('div',{class:'lbl',text:'Pregunta (como la verán; sin datos personales)'}),q,
       h('div',{class:'lbl',text:'Respuesta'}),b,
-      h('div',{class:'row'},[h('label',{},[imp,' Importante / común a todos']),et]),
+      h('div',{class:'row'},[h('label',{},[imp,' Publicar para todos (sin nombre) en el Foro de todos los alumnos']),et]),
       h('div',{style:'margin-top:8px'},[
         h('button',{class:'btn btn-sm',type:'button',text:'Guardar cambios',onclick:function(){guardarResp(x,q.value,b.value,imp.checked,et.value).then(function(ok){if(ok){delete editando[x.id];cargar();}});}}),' ',
         h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Cancelar',onclick:function(){delete editando[x.id];pintar();}})])
@@ -184,10 +184,10 @@
 
     var resp=datos.respuestas||[];
     var bor=resp.filter(function(x){return x.estado!=='publicada';}),pubs=resp.filter(function(x){return x.estado==='publicada';});
-    app.appendChild(h('h2',{class:'sec',text:'Respuestas por revisar ('+bor.length+')'}));
+    app.appendChild(h('h2',{class:'sec',text:'Foro: respuestas por revisar ('+bor.length+')'}));
     if(!bor.length)app.appendChild(h('p',{class:'muted',text:'No hay borradores. Pídeme que prepare respuestas a las solicitudes nuevas.'}));
     bor.forEach(function(x){app.appendChild(respCard(x,byId[x.alumno_id]));});
-    if(pubs.length){var dp=h('details',{open:'open'},[h('summary',{text:'Respuestas publicadas ('+pubs.length+')'})]);pubs.forEach(function(x){dp.appendChild(respCard(x,byId[x.alumno_id]));});app.appendChild(dp);}
+    if(pubs.length){var dp=h('details',{open:'open'},[h('summary',{text:'Foro: respuestas publicadas ('+pubs.length+')'})]);pubs.forEach(function(x){dp.appendChild(respCard(x,byId[x.alumno_id]));});app.appendChild(dp);}
 
     app.appendChild(h('h2',{class:'sec',text:'Alumnos'}));
     datos.alumnos.forEach(function(a){
