@@ -147,17 +147,17 @@ function shell(nombre, payload) {
   #content .qa-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:var(--ink);border-radius:3px;padding:2px 6px;margin-right:8px;vertical-align:middle;}
   .foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}
   /* Diseño "Cuaderno": claro, redondeado, barra azul y saludo compacto */
-  :root{--ink:#1F2A33;--ink-soft:#56636E;--paper:#F6F3EC;--paper-deep:#ECE7DA;--card:#FFFFFF;--ledger:#2E7D63;--ledger-deep:#1F5C48;--gold:#E9B04A;--line:rgba(31,42,51,.10);}
+  :root{--ink:#1F2A33;--ink-soft:#56636E;--paper:#F6F3EC;--paper-deep:#ECE7DA;--card:#FFFFFF;--ledger:#2F5D50;--ledger-deep:#20463B;--gold:#C79A45;--line:rgba(31,42,51,.10);}
   header{background:rgba(31,54,77,0.96);}
   main{padding-top:24px;}
-  #content .hello{background:linear-gradient(135deg,#1F5C48,#2E7D63);color:#fff;margin:0 0 22px;padding:22px 28px 24px;border-radius:18px;}
+  #content .hello{background:linear-gradient(135deg,#20463B,#2F5D50);color:#fff;margin:0 0 22px;padding:22px 28px 24px;border-radius:18px;}
   #content .hello h1{color:#fff;font-size:clamp(1.6rem,4vw,2.1rem);margin-bottom:.15em;} #content .hello p{color:#D8EFE6;margin:.3em 0 0;font-size:.95rem;} #content .hello .eyebrow{color:#F0C46A;}
   .tabs{border:0;gap:8px;margin-bottom:24px;} .tabs button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 18px;color:var(--ink-soft);}
   .tabs button.on{background:var(--ledger);color:#fff;border-color:var(--ledger);} .tabs button:hover{color:var(--ink);} .tabs button.on:hover{color:#fff;}
   #content h2{border:0;font-size:1.45rem;margin-top:32px;} #content section>h2:first-child{margin-top:8px;}
   #content .card{border-radius:18px;border:1px solid var(--line);box-shadow:0 2px 0 rgba(31,42,51,.04),0 12px 28px -20px rgba(31,42,51,.35);padding:22px 26px;}
   #content .eyebrow{color:var(--ledger);letter-spacing:.08em;}
-  .btn{border-radius:999px;} #gate{border-radius:18px;} .cal-day{border-radius:12px;} .cal-day.has{border-color:var(--ledger);background:#EAF5F0;}
+  .btn{border-radius:999px;} #gate{border-radius:18px;} .cal-day{border-radius:12px;} .cal-day.has{border-color:var(--ledger);background:#E6EFEA;}
   .tema{border-radius:14px;} #content details.qa{border-radius:14px;}
 </style>
 </head>
