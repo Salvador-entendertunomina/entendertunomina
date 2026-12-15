@@ -328,7 +328,8 @@ if (cmd === 'crear') {
   console.log('OK  https://www.entendertunomina.com/alumnos/' + token + '/');
   if (km) {
     const hash = crypto.createHash('sha256').update(km[1]).digest('hex');
-    console.log('ALUMNO_SQL  insert into public.alumnos (token, nombre, clave_hash) values (\'' + token + '\', \'' + nombre.replace(/'/g, "''") + '\', \'' + hash + '\') on conflict (token) do update set nombre = excluded.nombre, clave_hash = excluded.clave_hash;');
+    const q = (x) => x.replace(/'/g, "''");
+    console.log('ALUMNO_SQL  insert into public.alumnos (token, nombre, clave_hash, password_acceso) values (\'' + token + '\', \'' + q(nombre) + '\', \'' + hash + '\', \'' + q(password) + '\') on conflict (token) do update set nombre = excluded.nombre, clave_hash = excluded.clave_hash, password_acceso = excluded.password_acceso;');
   }
 } else if (cmd === 'extraer') {
   const token = process.argv[3];

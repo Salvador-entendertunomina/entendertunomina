@@ -169,6 +169,12 @@
       s.preguntas?h('div',{class:'quote',text:s.preguntas}):null
     ]);
   }
+  function pwVer(pass){
+    var visible=false,val=h('code',{class:'mono',style:'font-size:.95rem;letter-spacing:.04em',text:'••••••••••'});
+    var ver=h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Mostrar',onclick:function(){visible=!visible;val.textContent=visible?pass:'••••••••••';ver.textContent=visible?'Ocultar':'Mostrar';}});
+    var cop=h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Copiar',onclick:function(){navigator.clipboard.writeText(pass).then(function(){say('Contraseña copiada');});}});
+    return h('div',{class:'pwbox',style:'margin-top:10px'},[h('b',{text:'Contraseña del alumno:'}),val,ver,cop]);
+  }
   function pintar(){
     clear();
     var hoy=new Date();hoy=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
@@ -206,13 +212,14 @@
       var pend=sol.filter(function(s){return s.estado==='nueva';}).length;
       var sig=cls.filter(function(c){return c.fecha>=hoy&&c.estado!=='hecha';})[0];
       var hechas=cls.filter(function(c){return c.estado==='hecha';}).length;
-      var inp=h('input',{type:'password',placeholder:'Contraseña de este alumno',autocomplete:'off',value:localStorage.getItem(key)||''});
+      var inp=h('input',{type:'password',placeholder:'Contraseña de este alumno',autocomplete:'off',value:localStorage.getItem(key)||a.password_acceso||''});
       var tabla=h('table',{},[h('tr',{},['Fecha','Clase','Estado'].map(function(t){return h('th',{text:t});}))].concat(cls.map(function(c){
         return h('tr',{},[h('td',{text:fecha(c.fecha,c.hora)}),h('td',{text:c.titulo+(c.detalle?' — '+c.detalle:'')}),h('td',{class:'st-'+c.estado,text:c.estado==='proxima'?'Confirmada':c.estado==='hecha'?'Hecha':'Provisional'})]);})));
       app.appendChild(h('div',{class:'card'},[
         h('div',{class:'row'},[h('div',{},[h('h3',{style:'margin:0',text:a.nombre}),h('span',{class:'badge '+(a.activo?'ok':'off'),text:a.activo?'Activo':'Inactivo'}),pend?h('span',{class:'badge',style:'margin-left:6px',text:pend+' nueva'+(pend>1?'s':'')}):null]),
           h('div',{},[h('a',{class:'btn btn-sm',href:url,target:'_blank',rel:'noopener',text:'Abrir portal ↗'}),' ',h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Copiar enlace',onclick:function(){navigator.clipboard.writeText(url).then(function(){say('Enlace copiado');});}})])]),
         h('p',{class:'muted',style:'margin:10px 0 0',text:(sig?'Próxima: '+fecha(sig.fecha,sig.hora)+' · '+sig.titulo:'Sin próxima clase')+'  ·  '+hechas+' hechas  ·  '+sol.length+' solicitud'+(sol.length===1?'':'es')}),
+        a.password_acceso?pwVer(a.password_acceso):null,
         h('div',{class:'pwbox'},[h('span',{text:'Para abrirlo sin teclear la clave:'}),inp,h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Guardar en este navegador',onclick:function(){if(inp.value)localStorage.setItem(key,inp.value);else localStorage.removeItem(key);say(inp.value?'Contraseña guardada solo en este navegador':'Contraseña borrada');}})]),
         cls.length?h('details',{},[h('summary',{text:'Clases ('+cls.length+')'}),tabla]):null
       ]));
