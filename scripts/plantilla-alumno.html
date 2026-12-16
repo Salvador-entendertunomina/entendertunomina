@@ -1,0 +1,161 @@
+<div class="hello">
+  <p class="eyebrow">Portal del alumno</p>
+  <h1>Hola, NOMBRE</h1>
+  <p>Aquí tienes tu calendario de clases, tu plan de formación y los materiales. Lo iré actualizando después de cada clase.</p>
+</div>
+
+<section data-tab="Inicio">
+  <h2>Próxima clase</h2>
+  <div class="card">
+    <p class="eyebrow">DÍA · HORA</p>
+    <h3>Título de la clase</h3>
+    <p>Qué vamos a ver y qué conviene que traigas preparado.</p>
+    <p style="color:var(--ink-soft);font-size:.9rem;margin-bottom:0">El enlace de la videollamada te llega en la invitación a tu calendario.</p>
+  </div>
+
+  <h2>Tareas pendientes</h2>
+  <div class="card"><ul><li>Pendiente de asignar.</li></ul></div>
+
+  <h2>¿Dudas?</h2>
+  <p>Escríbeme a <a href="mailto:salvador@entendertunomina.com">salvador@entendertunomina.com</a>.</p>
+</section>
+
+<section data-tab="Calendario">
+  <h2>Calendario de clases</h2>
+  <p>Pulsa en un día marcado para ver el detalle de esa clase. Cada clase confirmada te llega también como invitación a tu calendario.</p>
+  <div data-calendario></div>
+  <script type="application/json" data-clases>
+  [
+    {"fecha":"2026-12-16","hora":"18:00-19:00","titulo":"Clase 04","estado":"proxima","detalle":"Introducción al sistema de Seguridad Social: regímenes, altas y bajas y cómo se estructura la cotización."},
+    {"fecha":"2026-12-23","hora":"18:00-19:00","titulo":"Clase 05","estado":"proxima","detalle":"Actos de encuadramiento: inscripción de empresas, afiliación y altas."},
+    {"fecha":"2027-01-13","hora":"18:00-19:00","titulo":"Clase 06","estado":"provisional","detalle":"Por confirmar."}
+  ]
+  </script>
+</section>
+
+<section data-tab="Plan de formación">
+  <h2>Plan de formación</h2>
+  <p>✔ clase hecha · ○ pendiente. Es el recorrido general del curso.</p>
+<div class="card">
+  <p class="eyebrow">BLOQUE 0</p>
+  <h3>Fundamentos del Marco Laboral</h3>
+  <p>Las normas que rigen la relación laboral: el ET, los convenios colectivos, los principios del derecho laboral y los organismos clave vinculados a la nómina.</p>
+  <ul style="list-style:none;padding-left:0">
+    <li class="pending">○ <span class="mono">01</span> El Derecho del Trabajo</li>
+    <li class="pending">○ <span class="mono">02</span> El contrato de trabajo y período de prueba</li>
+    <li class="pending">○ <span class="mono">03</span> Modalidades contractuales y categoría profesional</li>
+  </ul>
+</div>
+<div class="card">
+  <p class="eyebrow">BLOQUE 1</p>
+  <h3>El Sistema de Seguridad Social</h3>
+  <p>Estructura del sistema público de protección social: regímenes, inscripción de empresas, afiliación de trabajadores y situaciones asimiladas al alta.</p>
+  <ul style="list-style:none;padding-left:0">
+    <li class="pending">○ <span class="mono">04</span> Introducción al sistema de SS</li>
+    <li class="pending">○ <span class="mono">05</span> Actos de encuadramiento</li>
+    <li class="pending">○ <span class="mono">06</span> Obligación de cotizar y base de cotización</li>
+  </ul>
+</div>
+<div class="card">
+  <p class="eyebrow">BLOQUE 2</p>
+  <h3>Cotización y Nómina</h3>
+  <p>Cómo se calculan las cotizaciones, el concepto de salario y sus complementos, y la elaboración práctica de una nómina completa.</p>
+  <ul style="list-style:none;padding-left:0">
+    <li class="pending">○ <span class="mono">07</span> Tipos de cotización</li>
+    <li class="pending">○ <span class="mono">08</span> El salario</li>
+    <li class="pending">○ <span class="mono">09</span> La nómina: estructura práctica</li>
+  </ul>
+</div>
+<div class="card">
+  <p class="eyebrow">BLOQUE 3</p>
+  <h3>Recaudación, Gestión e Impuestos</h3>
+  <p>Gestión de cuotas a la SS, tiempo de trabajo, vacaciones y la fiscalidad aplicada: retenciones de IRPF, Modelo 111 y resumen anual 190.</p>
+  <ul style="list-style:none;padding-left:0">
+    <li class="pending">○ <span class="mono">10</span> Recaudación de cuotas SS</li>
+    <li class="pending">○ <span class="mono">11</span> Tiempo de trabajo y vacaciones</li>
+    <li class="pending">○ <span class="mono">12</span> IRPF y nóminas: Modelo 111 y 190</li>
+  </ul>
+</div>
+<div class="card">
+  <p class="eyebrow">BLOQUE 4</p>
+  <h3>Prestaciones I: Incapacidades</h3>
+  <p>Contingencias profesionales y comunes: accidentes de trabajo, incapacidad temporal, nacimiento y cuidado del menor, riesgo durante el embarazo y la lactancia, e incapacidad permanente y sus grados.</p>
+  <ul style="list-style:none;padding-left:0">
+    <li class="pending">○ <span class="mono">13</span> Acción protectora y accidentes de trabajo</li>
+    <li class="pending">○ <span class="mono">14</span> Incapacidad Temporal</li>
+    <li class="pending">○ <span class="mono">15</span> Nacimiento, cuidado del menor e Incapacidad Permanente</li>
+  </ul>
+</div>
+<div class="card">
+  <p class="eyebrow">BLOQUE 5</p>
+  <h3>Prestaciones II: Pensiones y Desempleo</h3>
+  <p>Las principales pensiones del sistema: jubilación ordinaria y anticipada, prestaciones de muerte y supervivencia, y la protección por desempleo.</p>
+  <ul style="list-style:none;padding-left:0">
+    <li class="pending">○ <span class="mono">16</span> Jubilación</li>
+    <li class="pending">○ <span class="mono">17</span> Muerte y supervivencia + Prestaciones familiares</li>
+    <li class="pending">○ <span class="mono">18</span> Desempleo: prestación contributiva y subsidio</li>
+  </ul>
+</div>
+<div class="card">
+  <p class="eyebrow">BLOQUE 6</p>
+  <h3>Extinción del Contrato</h3>
+  <p>Todas las formas de terminar un contrato: dimisión, causas objetivas, despido disciplinario, procedente e improcedente, ERE, ERTE y elaboración del finiquito.</p>
+  <ul style="list-style:none;padding-left:0">
+    <li class="pending">○ <span class="mono">19</span> Extinción contractual (I)</li>
+    <li class="pending">○ <span class="mono">20</span> Extinción contractual (II): Despido disciplinario</li>
+    <li class="pending">○ <span class="mono">21</span> Extinción contractual (III): ERE, ERTE y finiquito</li>
+  </ul>
+</div>
+<div class="card">
+  <p class="eyebrow">BLOQUE 7</p>
+  <h3>Colectivo y Regímenes Especiales</h3>
+  <p>La negociación colectiva, la estructura y eficacia de los convenios colectivos, la representación de los trabajadores y las particularidades del régimen de autónomos (RETA).</p>
+  <ul style="list-style:none;padding-left:0">
+    <li class="pending">○ <span class="mono">22</span> Negociación colectiva y representación</li>
+    <li class="pending">○ <span class="mono">23</span> RETA: Régimen de Autónomos</li>
+  </ul>
+</div>
+</section>
+
+<section data-tab="Materiales">
+  <h2>Materiales</h2>
+  <div class="card">
+    <ul>
+      <li><a href="https://www.entendertunomina.com/biblioteca-red.html" target="_blank" rel="noopener">Biblioteca RED de EntenderTuNómina</a></li>
+      <li><a href="https://www.entendertunomina.com/herramientas.html" target="_blank" rel="noopener">Herramientas y calculadoras</a></li>
+      <li><a href="https://ENLACE" target="_blank" rel="noopener">Nombre del documento o diapositivas</a></li>
+    </ul>
+  </div>
+</section>
+
+<section data-tab="Preguntas y temas">
+  <h2>¿Qué quieres tratar en la próxima clase?</h2>
+  <p>Marca hasta <b>3 temas</b> y, si quieres, déjame una duda o un caso concreto. Lo reviso y preparo la clase con ello. <b>No incluyas datos personales reales</b> (nombres, DNI, IBAN): si tienes un ejemplo, anonimízalo.</p>
+  <form data-solicitud data-token="__TOKEN__" data-clave="__CLAVE__" class="solicitud">
+    <div class="temas">
+      <label class="tema"><input type="checkbox" name="tema" value="La nómina: leerla y calcularla"><span>La nómina: leerla y calcularla</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Contratos y modalidades"><span>Contratos y modalidades</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Cotización a la Seguridad Social"><span>Cotización a la Seguridad Social</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Altas, bajas y Sistema RED"><span>Altas, bajas y Sistema RED</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Incapacidad temporal y prestaciones"><span>Incapacidad temporal y prestaciones</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Jornada, vacaciones y permisos"><span>Jornada, vacaciones y permisos</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="IRPF y retenciones"><span>IRPF y retenciones</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Despidos y finiquitos"><span>Despidos y finiquitos</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Convenios colectivos"><span>Convenios colectivos</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Autónomos (RETA)"><span>Autónomos (RETA)</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Casos prácticos de nóminas"><span>Casos prácticos de nóminas</span></label>
+      <label class="tema"><input type="checkbox" name="tema" value="Dudas de mi trabajo o prácticas"><span>Dudas de mi trabajo o prácticas</span></label>
+    </div>
+    <p class="contador"></p>
+    <label class="campo">Duda o pregunta
+      <textarea name="preguntas" rows="4" maxlength="5000" placeholder="Escribe aquí tu duda o el caso que quieras revisar"></textarea>
+    </label>
+    <button class="btn" type="submit">Enviar</button>
+    <p class="msg" role="status"></p>
+  </form>
+</section>
+
+<section data-tab="Foro">
+  <h2>Foro</h2>
+  <div data-respuestas data-token="__TOKEN__" data-clave="__CLAVE__"></div>
+</section>

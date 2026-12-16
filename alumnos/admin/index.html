@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+<title>Panel de alumnos — EntenderTuNómina</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+  :root{--ink:#182B3A;--ink-soft:#3E5164;--paper:#E9E7DE;--paper-deep:#DFDCCF;--card:#FBFAF6;--ledger:#2F5D50;--ledger-deep:#20463B;--gold:#C79A45;--brick:#AE4A30;--line:rgba(24,43,58,0.14);--shadow:0 18px 40px -20px rgba(24,43,58,0.35);}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;}
+  h1,h2,h3{font-family:'Fraunces',serif;margin:0 0 .4em;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  header{background:rgba(31,54,77,0.96);}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;max-width:1040px;margin:0 auto;}
+  .brand{font-family:'Fraunces',serif;font-weight:600;font-size:1.1rem;color:#F3F1E8;display:flex;align-items:baseline;gap:.5em;}
+  .brand b{color:var(--gold);font-weight:600;}
+  .tag{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gold);letter-spacing:.14em;font-weight:600;border:1px solid var(--gold);padding:2px 6px;border-radius:3px;}
+  #salir{color:#B9C2CB;font-size:.86rem;cursor:pointer;background:none;border:none;font-family:inherit;display:none;} #salir:hover{color:#fff;}
+  main{max-width:1040px;margin:0 auto;padding:40px 28px 80px;}
+  .btn{font-family:inherit;font-weight:600;font-size:.88rem;padding:9px 18px;border-radius:3px;border:1px solid transparent;background:var(--ledger);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;}
+  .btn:hover{background:var(--ledger-deep);} .btn:disabled{opacity:.6;cursor:wait;}
+  .btn-ghost{background:transparent;border-color:var(--ink);color:var(--ink);} .btn-ghost:hover{background:var(--ink);color:var(--paper);}
+  .btn-sm{padding:6px 12px;font-size:.8rem;}
+  .gate{max-width:420px;margin:48px auto 0;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:32px;}
+  .gate h1{font-size:1.6rem;} .gate p{color:var(--ink-soft);font-size:.94rem;margin:0 0 18px;}
+  .gate input{width:100%;padding:11px 12px;font:inherit;border:1px solid var(--line);border-radius:3px;background:#fff;margin-bottom:12px;}
+  .err{color:var(--brick);font-size:.88rem;min-height:1.3em;margin:-2px 0 10px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ledger);font-weight:600;}
+  h2.sec{font-size:1.4rem;margin:38px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0 0;}
+  .tile{background:var(--ink);color:#F3F1E8;border-radius:6px;padding:18px 20px;}
+  .tile .n{font-family:'Fraunces',serif;font-size:2rem;font-weight:600;line-height:1.1;color:var(--gold);}
+  .tile .l{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#B9C2CB;}
+  .tile.verde{background:var(--ledger);} .tile .s{font-size:.85rem;color:#D7DCE0;margin-top:2px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 22px;margin:12px 0;box-shadow:0 8px 24px -18px rgba(24,43,58,.3);}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
+  .chip{background:var(--ledger);color:#fff;border-radius:20px;padding:3px 11px;font-size:.8rem;}
+  .quote{white-space:pre-wrap;background:#fff;border-left:3px solid var(--gold);padding:10px 14px;margin:8px 0;font-size:.94rem;}
+  .muted{color:var(--ink-soft);font-size:.86rem;}
+  .badge{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;padding:2px 7px;background:var(--gold);color:var(--ink);}
+  .badge.ok{background:var(--ledger);color:#fff;} .badge.off{background:#8aa39b;color:#fff;}
+  .pwbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:.84rem;color:var(--ink-soft);}
+  .pwbox input{padding:6px 9px;font:inherit;border:1px solid var(--line);border-radius:3px;width:200px;background:#fff;}
+  details summary{cursor:pointer;font-weight:600;font-size:.9rem;margin-top:12px;}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px;} th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);}
+  th{font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .st-proxima{color:var(--ledger);font-weight:600;} .st-provisional{color:#9a7424;font-weight:600;} .st-hecha{color:#8aa39b;}
+  .card textarea,.card input.t{width:100%;font:inherit;border:1px solid var(--line);border-radius:3px;padding:9px 10px;background:#fff;margin:4px 0 8px;}
+  .card textarea{min-height:120px;resize:vertical;}
+  .lbl{font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:4px;font-size:.88rem;display:none;}
+  /* Diseño "Cuaderno" (como el portal del alumno); las tarjetas de arriba conservan sus colores */
+  :root{--ink-soft:#56636E;--paper:#F6F3EC;--paper-deep:#ECE7DA;--card:#FFFFFF;--ledger:#2F5D50;--ledger-deep:#20463B;--gold:#C79A45;--line:rgba(31,42,51,.10);}
+  .tile{background:#182B3A;color:#F3F1E8;} .tile .n{color:#C79A45;} .tile .l{color:#B9C2CB;} .tile.verde{background:#2F5D50;} .tile .s{color:#D7DCE0;}
+  .eyebrow{color:#2F5D50;}
+  h2.sec{border:0;margin:34px 0 10px;}
+  .card{border-radius:6px;box-shadow:0 2px 0 rgba(31,42,51,.04),0 12px 28px -20px rgba(31,42,51,.35);padding:20px 24px;}
+  .btn{border-radius:4px;} .btn-ghost{border-color:rgba(31,42,51,.25);} .chip{background:#E6EFEA;color:var(--ledger-deep);}
+  .quote{background:#FAF8F2;border-radius:0 4px 4px 0;} .badge{border-radius:4px;padding:2px 10px;}
+  .gate{border-radius:6px;} .card textarea,.card input.t,.pwbox input,.gate input{border-radius:3px;}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">Entender<b>TuNómina</b> <span class="tag">PANEL</span></div><button id="salir" type="button">Cerrar sesión</button></div></header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var API='https://fzyaxwjeolelgyiceado.supabase.co/functions/v1/admin-alumnos';
+  var app=document.getElementById('app'),salir=document.getElementById('salir'),toast=document.getElementById('toast');
+  var setup=(location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/)||[])[1]||'';
+  var pw=sessionStorage.getItem('panel-pw')||'';
+  var datos=null;
+  var MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+  function h(tag,attrs,kids){var e=document.createElement(tag);
+    Object.keys(attrs||{}).forEach(function(k){if(k==='class')e.className=attrs[k];else if(k==='text')e.textContent=attrs[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k]);});
+    [].concat(kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
+  function fecha(s,hora){var d=new Date(s+'T12:00:00');return d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear()+(hora?' · '+hora:'');}
+  function fechaHora(ts){var d=new Date(ts);return d.getDate()+' '+MESES[d.getMonth()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  function say(t){toast.textContent=t;toast.style.display='block';setTimeout(function(){toast.style.display='none';},2200);}
+  async function call(body){
+    try{var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      var j=await r.json().catch(function(){return {};});return {ok:r.ok,status:r.status,data:j};}
+    catch(e){return {ok:false,status:0,data:{error:'Sin conexión'}};}
+  }
+  function clear(){while(app.firstChild)app.removeChild(app.firstChild);}
+
+  /* ---------- Pantallas de acceso ---------- */
+  function gate(titulo,texto,campos,boton,onSubmit){
+    clear();var err=h('div',{class:'err',role:'alert'});var inputs=campos.map(function(c){return h('input',{type:'password',placeholder:c,autocomplete:c.indexOf('Repite')===0?'new-password':(titulo.indexOf('Crea')===0?'new-password':'current-password'),required:''});});
+    var btn=h('button',{class:'btn',type:'submit',text:boton});
+    var f=h('form',{class:'gate'},[h('h1',{text:titulo}),h('p',{text:texto})].concat(inputs,[err,btn]));
+    f.addEventListener('submit',async function(e){e.preventDefault();err.textContent='';btn.disabled=true;var m=await onSubmit(inputs.map(function(i){return i.value;}));btn.disabled=false;if(m)err.textContent=m;});
+    app.appendChild(f);inputs[0].focus();
+  }
+  async function inicio(){
+    var e=await call({accion:'estado_panel'});
+    if(!e.ok){clear();app.appendChild(h('div',{class:'gate'},[h('h1',{text:'Sin conexión'}),h('p',{text:'No se pudo contactar con el servidor. Recarga la página.'})]));return;}
+    if(!e.data.configurado){
+      if(!setup){clear();app.appendChild(h('div',{class:'gate'},[h('h1',{text:'Panel sin configurar'}),h('p',{text:'Para crear tu contraseña necesitas el enlace de configuración de un solo uso.'})]));return;}
+      gate('Crea tu contraseña','Es la primera vez que entras. Elige una contraseña para el panel (mínimo 10 caracteres). Después este enlace dejará de funcionar.',['Nueva contraseña','Repite la contraseña'],'Crear contraseña',async function(v){
+        if(v[0]!==v[1])return 'Las contraseñas no coinciden.';
+        if(v[0].length<10)return 'Debe tener al menos 10 caracteres.';
+        var r=await call({accion:'configurar',setup:setup,password:v[0]});
+        if(!r.ok)return r.data.error||'No se pudo guardar.';
+        history.replaceState(null,'',location.pathname);setup='';pw=v[0];sessionStorage.setItem('panel-pw',pw);cargar();return '';
+      });return;
+    }
+    if(pw){var ok=await call({accion:'login',password:pw});if(ok.ok){cargar();return;}sessionStorage.removeItem('panel-pw');pw='';}
+    gate('Panel de alumnos','Introduce tu contraseña de administrador.',['Contraseña'],'Entrar',async function(v){
+      var r=await call({accion:'login',password:v[0]});if(!r.ok)return r.data.error||'Contraseña incorrecta.';
+      pw=v[0];sessionStorage.setItem('panel-pw',pw);cargar();return '';
+    });
+  }
+  salir.addEventListener('click',function(){sessionStorage.removeItem('panel-pw');pw='';location.reload();});
+
+  /* ---------- Panel ---------- */
+  async function cargar(){
+    var r=await call({accion:'listar',password:pw});
+    if(!r.ok){say(r.data.error||'Error al cargar');if(r.status===401){sessionStorage.removeItem('panel-pw');inicio();}return;}
+    datos=r.data;salir.style.display='block';pintar();
+  }
+  async function marcar(id,estado){var r=await call({accion:'estado',password:pw,id:id,estado:estado});if(r.ok){say(estado==='preparada'?'Marcada como preparada':'Archivada');cargar();}else say(r.data.error||'Error');}
+
+  async function crearResp(alumno_id,solicitud_id,pregunta){var r=await call({accion:'crear_respuesta',password:pw,alumno_id:alumno_id,solicitud_id:solicitud_id,pregunta:pregunta||''});if(r.ok){say('Borrador creado');cargar();}else say(r.data.error||'Error');}
+  async function guardarResp(x,q,b,imp,et,silencio){var r=await call({accion:'guardar_respuesta',password:pw,id:x.id,pregunta:q,borrador:b,importante:imp,etiqueta:et});if(!r.ok){say(r.data.error||'Error al guardar');return false;}if(!silencio)say('Borrador guardado');return true;}
+  async function accionResp(accion,id,msg){var r=await call({accion:accion,password:pw,id:id});if(r.ok){say(msg);cargar();}else say(r.data.error||'Error');}
+  var editando={};
+  function respCard(x,alumno){
+    var pub=x.estado==='publicada',ed=!!editando[x.id];
+    var cambios=pub&&x.publicada!==x.borrador?h('span',{class:'badge',style:'margin-left:6px',text:'Cambios sin publicar'}):null;
+    var cab=h('div',{class:'row'},[h('div',{},[h('b',{text:alumno?alumno.nombre:'Alumno'}),' ',h('span',{class:'badge '+(pub?'ok':''),text:pub?'Publicada':'Borrador'}),cambios,x.importante?h('span',{class:'badge ok',style:'margin-left:6px',text:'Para todos'}):null,x.etiqueta?h('span',{class:'muted',text:'  ·  '+x.etiqueta}):null]),
+      h('div',{},[h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Borrar',onclick:function(){if(confirm('¿Borrar esta respuesta?'))accionResp('borrar_respuesta',x.id,'Borrada');}})])]);
+    if(!ed){
+      var acc=[];
+      if(!pub||cambios)acc.push(h('button',{class:'btn btn-sm',type:'button',text:pub?'Aceptar y publicar cambios':'Aceptar y publicar',onclick:function(){if(confirm('¿Publicar esta respuesta? El alumno la verá al instante.'))accionResp('publicar_respuesta',x.id,'Publicada: el alumno ya la ve');}}),' ');
+      acc.push(h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Editar',onclick:function(){editando[x.id]=true;pintar();}}),' ');
+      if(pub)acc.push(h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Retirar',onclick:function(){accionResp('retirar_respuesta',x.id,'Retirada (vuelve a borrador)');}}));
+      return h('div',{class:'card'},[cab,
+        h('div',{class:'lbl',text:'Pregunta (como la verán; sin datos personales)'}),h('div',{class:'quote',text:x.pregunta||'(sin pregunta)'}),
+        h('div',{class:'lbl',text:'Respuesta'}),h('div',{class:'quote',text:x.borrador||'(sin respuesta)'}),
+        h('div',{style:'margin-top:8px'},acc)]);
+    }
+    var q=h('textarea',{style:'min-height:60px'});q.value=x.pregunta||'';
+    var b=h('textarea',{placeholder:'Escribe aquí la respuesta (deja una línea en blanco entre párrafos)'});b.value=x.borrador||'';
+    var et=h('input',{class:'t',type:'text',maxlength:'80',placeholder:'Etiqueta opcional (p. ej. Cotización)'});et.value=x.etiqueta||'';
+    var imp=h('input',{type:'checkbox'});imp.checked=!!x.importante;
+    return h('div',{class:'card'},[cab,
+      h('div',{class:'lbl',text:'Pregunta (como la verán; sin datos personales)'}),q,
+      h('div',{class:'lbl',text:'Respuesta'}),b,
+      h('div',{class:'row'},[h('label',{},[imp,' Publicar para todos (sin nombre) en el Foro de todos los alumnos']),et]),
+      h('div',{style:'margin-top:8px'},[
+        h('button',{class:'btn btn-sm',type:'button',text:'Guardar cambios',onclick:function(){guardarResp(x,q.value,b.value,imp.checked,et.value).then(function(ok){if(ok){delete editando[x.id];cargar();}});}}),' ',
+        h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Cancelar',onclick:function(){delete editando[x.id];pintar();}})])
+    ]);
+  }
+  function solicitud(s,alumno,acciones){
+    var chips=(s.temas||[]).map(function(t){return h('span',{class:'chip',text:t});});
+    return h('div',{class:'card'},[
+      h('div',{class:'row'},[h('div',{},[h('b',{text:alumno?alumno.nombre:'Alumno'}),h('span',{class:'muted',text:'  ·  '+fechaHora(s.created_at)})]),h('div',{},acciones)]),
+      chips.length?h('div',{class:'chips'},chips):h('p',{class:'muted',text:'Sin temas marcados.'}),
+      s.otro_tema?h('p',{},[h('b',{text:'Otro tema: '}),s.otro_tema]):null,
+      s.preguntas?h('div',{class:'quote',text:s.preguntas}):null
+    ]);
+  }
+  function pwVer(pass){
+    var visible=false,val=h('code',{class:'mono',style:'font-size:.95rem;letter-spacing:.04em',text:'••••••••••'});
+    var ver=h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Mostrar',onclick:function(){visible=!visible;val.textContent=visible?pass:'••••••••••';ver.textContent=visible?'Ocultar':'Mostrar';}});
+    var cop=h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Copiar',onclick:function(){navigator.clipboard.writeText(pass).then(function(){say('Contraseña copiada');});}});
+    return h('div',{class:'pwbox',style:'margin-top:10px'},[h('b',{text:'Contraseña del alumno:'}),val,ver,cop]);
+  }
+  function pintar(){
+    clear();
+    var hoy=new Date();hoy=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
+    var byId={};datos.alumnos.forEach(function(a){byId[a.id]=a;});
+    var nuevas=datos.solicitudes.filter(function(s){return s.estado==='nueva';});
+    var proximas=datos.clases.filter(function(c){return c.fecha>=hoy&&c.estado!=='hecha';});
+    var prox=proximas[0];
+    app.appendChild(h('p',{class:'eyebrow',text:'Panel de administración'}));
+    app.appendChild(h('h1',{text:'Tus alumnos'}));
+    app.appendChild(h('div',{class:'tiles'},[
+      h('div',{class:'tile'},[h('div',{class:'n',text:String(datos.alumnos.filter(function(a){return a.activo;}).length)}),h('div',{class:'l',text:'Alumnos activos'})]),
+      h('div',{class:'tile'},[h('div',{class:'n',text:String(nuevas.length)}),h('div',{class:'l',text:'Solicitudes nuevas'})]),
+      h('div',{class:'tile verde'},[h('div',{class:'n',text:prox?fecha(prox.fecha).replace(/ \d{4}$/,''):'—'}),h('div',{class:'l',text:'Próxima clase'}),h('div',{class:'s',text:prox?((byId[prox.alumno_id]||{}).nombre||'')+' · '+(prox.hora||'')+' · '+prox.titulo:'Sin clases programadas'})])
+    ]));
+
+    app.appendChild(h('h2',{class:'sec',text:'Solicitudes nuevas'}));
+    if(!nuevas.length)app.appendChild(h('p',{class:'muted',text:'No hay solicitudes pendientes.'}));
+    nuevas.forEach(function(s){app.appendChild(solicitud(s,byId[s.alumno_id],[
+      h('button',{class:'btn btn-sm',type:'button',text:'Crear respuesta',onclick:function(){crearResp(s.alumno_id,s.id,s.preguntas);}}),' ',
+      h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Marcar preparada',onclick:function(){marcar(s.id,'preparada');}}),' ',
+      h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Archivar',onclick:function(){marcar(s.id,'archivada');}})]));});
+
+    var resp=datos.respuestas||[];
+    var bor=resp.filter(function(x){return x.estado!=='publicada';}),pubs=resp.filter(function(x){return x.estado==='publicada';});
+    app.appendChild(h('h2',{class:'sec',text:'Foro: respuestas por revisar ('+bor.length+')'}));
+    if(!bor.length)app.appendChild(h('p',{class:'muted',text:'No hay borradores. Pídeme que prepare respuestas a las solicitudes nuevas.'}));
+    bor.forEach(function(x){app.appendChild(respCard(x,byId[x.alumno_id]));});
+    if(pubs.length){var dp=h('details',{open:'open'},[h('summary',{text:'Foro: respuestas publicadas ('+pubs.length+')'})]);pubs.forEach(function(x){dp.appendChild(respCard(x,byId[x.alumno_id]));});app.appendChild(dp);}
+
+    app.appendChild(h('h2',{class:'sec',text:'Alumnos'}));
+    datos.alumnos.forEach(function(a){
+      var key='alumno-pw:/alumnos/'+a.token+'/',url=location.origin+'/alumnos/'+a.token+'/';
+      var cls=datos.clases.filter(function(c){return c.alumno_id===a.id;});
+      var sol=datos.solicitudes.filter(function(s){return s.alumno_id===a.id;});
+      var pend=sol.filter(function(s){return s.estado==='nueva';}).length;
+      var sig=cls.filter(function(c){return c.fecha>=hoy&&c.estado!=='hecha';})[0];
+      var hechas=cls.filter(function(c){return c.estado==='hecha';}).length;
+      var inp=h('input',{type:'password',placeholder:'Contraseña de este alumno',autocomplete:'off',value:localStorage.getItem(key)||a.password_acceso||''});
+      var tabla=h('table',{},[h('tr',{},['Fecha','Clase','Estado'].map(function(t){return h('th',{text:t});}))].concat(cls.map(function(c){
+        return h('tr',{},[h('td',{text:fecha(c.fecha,c.hora)}),h('td',{text:c.titulo+(c.detalle?' — '+c.detalle:'')}),h('td',{class:'st-'+c.estado,text:c.estado==='proxima'?'Confirmada':c.estado==='hecha'?'Hecha':'Provisional'})]);})));
+      app.appendChild(h('div',{class:'card'},[
+        h('div',{class:'row'},[h('div',{},[h('h3',{style:'margin:0',text:a.nombre}),h('span',{class:'badge '+(a.activo?'ok':'off'),text:a.activo?'Activo':'Inactivo'}),pend?h('span',{class:'badge',style:'margin-left:6px',text:pend+' nueva'+(pend>1?'s':'')}):null]),
+          h('div',{},[h('a',{class:'btn btn-sm',href:url,target:'_blank',rel:'noopener',text:'Abrir portal ↗'}),' ',h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Copiar enlace',onclick:function(){navigator.clipboard.writeText(url).then(function(){say('Enlace copiado');});}})])]),
+        h('p',{class:'muted',style:'margin:10px 0 0',text:(sig?'Próxima: '+fecha(sig.fecha,sig.hora)+' · '+sig.titulo:'Sin próxima clase')+'  ·  '+hechas+' hechas  ·  '+sol.length+' solicitud'+(sol.length===1?'':'es')}),
+        a.password_acceso?pwVer(a.password_acceso):null,
+        h('div',{class:'pwbox'},[h('span',{text:'Para abrirlo sin teclear la clave:'}),inp,h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Guardar en este navegador',onclick:function(){if(inp.value)localStorage.setItem(key,inp.value);else localStorage.removeItem(key);say(inp.value?'Contraseña guardada solo en este navegador':'Contraseña borrada');}})]),
+        cls.length?h('details',{},[h('summary',{text:'Clases ('+cls.length+')'}),tabla]):null
+      ]));
+    });
+
+    var hist=datos.solicitudes.filter(function(s){return s.estado!=='nueva';});
+    if(hist.length){var d=h('details',{},[h('summary',{text:'Historial de solicitudes ('+hist.length+')'})]);
+      hist.forEach(function(s){d.appendChild(solicitud(s,byId[s.alumno_id],[h('span',{class:'badge off',text:s.estado}),' ',h('button',{class:'btn btn-sm btn-ghost',type:'button',text:'Volver a nueva',onclick:function(){marcar(s.id,'nueva');}})]));});
+      app.appendChild(d);}
+  }
+  inicio();
+})();
+</script>
+</body>
+</html>
