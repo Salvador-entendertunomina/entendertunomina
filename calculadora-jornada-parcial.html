@@ -209,6 +209,7 @@
     color:var(--ink);
   }
   select:focus, input:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  input[readonly]{background:var(--paper-2);color:rgba(24,43,58,0.55);cursor:not-allowed;}
   .row{display:grid;gap:16px;margin-bottom:18px;}
   .row.cols-2{grid-template-columns:1fr 1fr;}
   .row.cols-3{grid-template-columns:1fr 1fr 1fr;}
@@ -591,13 +592,18 @@ function recalcular(){
   }
 
   var detalleAbierto = document.getElementById('detalleDias').open;
+  var horasSemanaTotalInput = document.getElementById('horasSemanaTotal');
   var horasPorDia;
   if (detalleAbierto){
     horasPorDia = diaIds.map(function(id){
       return parseFloat(document.getElementById(id).value) || 0;
     });
+    var sumaDias = horasPorDia.reduce(function(a,b){return a+b;}, 0);
+    horasSemanaTotalInput.readOnly = true;
+    horasSemanaTotalInput.value = formatNum(sumaDias);
   } else {
-    var horasSemanaTotal = parseFloat(document.getElementById('horasSemanaTotal').value) || 0;
+    horasSemanaTotalInput.readOnly = false;
+    var horasSemanaTotal = parseFloat(horasSemanaTotalInput.value) || 0;
     var horasDiaRepartidas = horasSemanaTotal / 5;
     horasPorDia = [horasDiaRepartidas, horasDiaRepartidas, horasDiaRepartidas, horasDiaRepartidas, horasDiaRepartidas, 0, 0];
   }
