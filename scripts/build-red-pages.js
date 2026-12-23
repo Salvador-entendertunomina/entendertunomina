@@ -310,7 +310,8 @@ function buildSitemap() {
     ['/divulgacion/dos-pagadores-irpf.html', 'monthly', '0.7'],
     ['/divulgacion/permiso-nacimiento-20-semanas.html', 'monthly', '0.7'],
     ['/divulgacion/smi-2026-exencion-irpf.html', 'monthly', '0.7'],
-    ['/divulgacion/permiso-fallecimiento-duelo-diez-dias.html', 'monthly', '0.7']
+    ['/divulgacion/permiso-fallecimiento-duelo-diez-dias.html', 'monthly', '0.7'],
+    ['/divulgacion/smi-2027-subida-irpf.html', 'monthly', '0.7']
   ];
   const entryUrls = entries.map(e => [`/biblioteca-red/${e.slug}.html`, 'monthly', '0.6']);
   const rows = [...mainUrls, ...entryUrls].map(([loc, freq, prio]) => {
