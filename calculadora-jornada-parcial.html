@@ -246,6 +246,13 @@
   .result strong{font-weight:600;}
   .result .btn-inline{margin-top:22px;font-family:'IBM Plex Sans',sans-serif;}
 
+  .salary-breakdown{margin:18px 0;border-top:1px solid rgba(24,43,58,0.18);}
+  .sb-line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px dashed rgba(24,43,58,0.18);font-family:'IBM Plex Sans',sans-serif;font-size:14.5px;color:rgba(24,43,58,0.85);}
+  .sb-line .sb-amount{font-family:'IBM Plex Mono',monospace;font-weight:600;white-space:nowrap;color:var(--ink);}
+  .sb-line.sb-total{border-bottom:none;padding-top:14px;font-weight:600;}
+  .sb-line.sb-total .sb-amount{font-size:19px;}
+  .result .sb-note{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:rgba(24,43,58,0.65);line-height:1.55;}
+
   table.weekday-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px;}
   table.weekday-table th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:rgba(24,43,58,0.65);font-weight:500;}
   table.weekday-table td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle;}
@@ -696,13 +703,17 @@ function recalcular(){
       var ssEmpresa = salarioProporcional * ssEmpresaTipo;
       var costeEmpresa = salarioProporcional + ssEmpresa;
 
-      var eur = function(n){ return n.toLocaleString('es-ES', {style:'currency', currency:'EUR', maximumFractionDigits:0}); };
+      var eur = function(n){ return n.toLocaleString('es-ES', {style:'currency', currency:'EUR', minimumFractionDigits:2, maximumFractionDigits:2}); };
 
-      var htmlSal = '<p class="eyebrow-result">Estimación salarial</p>';
-      htmlSal += '<p class="big-number">' + eur(salarioProporcional) + '/año</p>';
-      htmlSal += '<p>Con un salario de <strong>' + eur(salarioRef) + '</strong> a jornada completa, tu <strong>' + formatNum(pct) + ' % de jornada</strong> equivale a un salario bruto anual estimado de <strong>' + eur(salarioProporcional) + '</strong>.</p>';
-      htmlSal += '<p>Seguridad Social del trabajador estimada (' + (tipoContrato === 'temporal' ? 'temporal' : 'indefinido') + '): <strong>' + eur(ssTrabajador) + '</strong>. Coste total estimado para la empresa (salario + SS empresa): <strong>' + eur(costeEmpresa) + '</strong>.</p>';
-      htmlSal += '<p>¿Quieres saber tu neto real? Usa la <a href="herramientas.html#bruto-neto">calculadora de bruto a neto</a>.</p>';
+      var htmlSal = '<p class="eyebrow-result">Estimación salarial (bruto, sin IRPF) · ' + (tipoContrato === 'temporal' ? 'contrato temporal' : 'contrato indefinido') + '</p>';
+      htmlSal += '<p class="big-number">' + eur(costeEmpresa) + '/año</p>';
+      htmlSal += '<p>Esto es lo que le costaría a la empresa contratarte con tu <strong>' + formatNum(pct) + ' % de jornada</strong>: salario bruto más Seguridad Social a cargo de la empresa.</p>';
+      htmlSal += '<div class="salary-breakdown">';
+      htmlSal += '<div class="sb-line"><span>Salario bruto anual (prorrateado a tu jornada)</span><span class="sb-amount">' + eur(salarioProporcional) + '</span></div>';
+      htmlSal += '<div class="sb-line"><span>+ Seguridad Social empresa (' + formatNum(ssEmpresaTipo * 100) + ' %)</span><span class="sb-amount">' + eur(ssEmpresa) + '</span></div>';
+      htmlSal += '<div class="sb-line sb-total"><span>= Coste salarial total para la empresa</span><span class="sb-amount">' + eur(costeEmpresa) + '</span></div>';
+      htmlSal += '</div>';
+      htmlSal += '<p class="sb-note">El salario bruto de <strong>' + eur(salarioProporcional) + '</strong> es lo que figura en tu contrato y nómina antes de impuestos: no es lo que ingresas en tu cuenta. De ahí se descuentan tu cuota de Seguridad Social (estimada en ' + eur(ssTrabajador) + ') y el IRPF (no incluido aquí). ¿Quieres saber tu neto real? Usa la <a href="herramientas.html#bruto-neto">calculadora de bruto a neto</a>.</p>';
       resultadoSalario.className = 'result success';
       resultadoSalario.innerHTML = htmlSal;
       resultadoSalario.style.display = 'block';
