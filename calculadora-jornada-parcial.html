@@ -225,6 +225,12 @@
 
   .field-error{display:none;color:var(--danger);font-size:13px;margin:-10px 0 14px;}
 
+  .legal-warning{display:none;background:#FBF1E4;border:1px solid var(--danger);border-left:4px solid var(--danger);border-radius:3px;padding:14px 18px;font-size:13.5px;color:var(--ink);margin:-6px 0 22px;}
+  .legal-warning.show{display:block;}
+  .legal-warning strong{color:var(--danger);}
+  .legal-warning p{margin:0 0 6px;}
+  .legal-warning p:last-child{margin-bottom:0;}
+
   .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0;}
   @media (max-width:560px){.metrics{grid-template-columns:1fr;}}
   .metric{background:var(--paper-2);border-radius:3px;padding:14px 16px;}
@@ -377,6 +383,8 @@
           <p class="adv-note">Suma todos los tramos de ese día (por ejemplo, si trabajas mañana y tarde, indica el total de ambos). Puedes indicar horas en sábado o domingo si es tu caso. Mientras esta opción esté abierta, usamos estos valores en lugar de las horas semanales de arriba.</p>
         </div>
       </details>
+
+      <div id="avisoJornada" class="legal-warning"></div>
 
       <p class="section-title" style="margin-top:20px;">3. Jornada de referencia</p>
       <div class="row">
@@ -636,6 +644,26 @@ function recalcular(){
 
   var pct = jornadaRef > 0 ? (totalHoras / jornadaRef * 100) : null;
   document.getElementById('pctJornadaOut').textContent = pct !== null ? formatNum(pct) + ' %' : '–';
+
+  var avisoJornada = document.getElementById('avisoJornada');
+  var avisos = [];
+  var maxDiario = Math.max.apply(null, horasPorDia);
+  if (pct !== null && pct > 100){
+    avisos.push('Con este horario, tu jornada anual calculada (<strong>' + formatNum(totalHoras) + ' h</strong>) supera el 100 % de tu jornada de referencia (' + jornadaRef.toLocaleString('es-ES') + ' h/año según tu convenio): estás por encima del máximo de horas que marca tu convenio. Revisa el horario introducido.');
+  }
+  if (maxDiario > 9){
+    avisos.push('Tienes un día con ' + formatNum(maxDiario) + ' horas: supera las 9 horas de jornada ordinaria diaria que fija como máximo el art. 34.3 del Estatuto de los Trabajadores, salvo que tu convenio pacte una distribución irregular que respete los descansos obligatorios.');
+  }
+  if (horasSemana > 40){
+    avisos.push('Estás introduciendo ' + formatNum(horasSemana) + ' horas semanales: supera las 40 horas de jornada ordinaria máxima (de media anual) que fija el art. 34.1 del Estatuto de los Trabajadores.');
+  }
+  if (avisos.length){
+    avisoJornada.innerHTML = '<p><strong>⚠ Revisa tu horario:</strong></p>' + avisos.map(function(a){ return '<p>' + a + '</p>'; }).join('');
+    avisoJornada.classList.add('show');
+  } else {
+    avisoJornada.classList.remove('show');
+    avisoJornada.innerHTML = '';
+  }
 
   var resultado = document.getElementById('resultado');
   var html = '<p class="eyebrow-result">El resultado</p>';
