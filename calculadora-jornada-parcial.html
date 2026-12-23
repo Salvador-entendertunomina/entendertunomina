@@ -63,7 +63,7 @@
       "name": "¿Por qué se descuentan los días de vacaciones?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Porque esos días no se trabajan, y la jornada de referencia de tu convenio (las horas al 100%) normalmente ya los tiene descontados. Si no restáramos tus vacaciones, tus horas anuales reales saldrían infladas por encima de lo que de verdad trabajas, y tu % de jornada parecería más alto de lo que es. Por defecto ponemos 22 días laborables (el mínimo legal), pero puedes cambiarlo si tu convenio da más."
+        "text": "Porque esos días no se trabajan, y la jornada de referencia de tu convenio (las horas al 100%) normalmente ya los tiene descontados. Si no restáramos tus vacaciones, tus horas anuales reales saldrían infladas por encima de lo que de verdad trabajas, y tu % de jornada parecería más alto de lo que es. Puedes indicarlas en días laborables (22 por defecto, el mínimo legal) o en días naturales (30 por defecto); si eliges naturales, convertimos automáticamente a laborables para el cálculo. Edítalo si tu convenio da más días."
       }
     },
     {
@@ -371,13 +371,20 @@
       </div>
       <p class="field-error" id="errorLocales">El número de festivos locales no puede ser 0.</p>
 
-      <div class="row">
+      <div class="row cols-2">
         <div>
-          <label for="vacaciones">Días de vacaciones al año (laborables)</label>
+          <label for="vacaciones">Días de vacaciones al año</label>
           <input type="number" id="vacaciones" value="22" min="0">
-          <p class="adv-note">Por defecto ponemos 22 (el mínimo legal: 30 días naturales del art. 38 del Estatuto de los Trabajadores). Si tu convenio da más días, cámbialo aquí.</p>
+        </div>
+        <div>
+          <label for="vacacionesUnidad">¿Naturales o laborables?</label>
+          <select id="vacacionesUnidad">
+            <option value="laborables" selected>Laborables (ej: 22)</option>
+            <option value="naturales">Naturales (ej: 30)</option>
+          </select>
         </div>
       </div>
+      <p class="adv-note">Por defecto ponemos 22 días laborables (equivalen a los 30 días naturales que marca el art. 38 del Estatuto de los Trabajadores). Si tu convenio los da en días naturales, cambia la unidad y hacemos la conversión automáticamente. Si tu convenio da más días, edítalo aquí.</p>
 
       <p class="section-title" style="margin-top:20px;">2. Tu horario semanal</p>
       <div class="row">
@@ -484,7 +491,7 @@
       </div>
       <div class="faq-item">
         <h3>¿Por qué se descuentan los días de vacaciones?</h3>
-        <p>Porque esos días no se trabajan, y la jornada de referencia de tu convenio (las horas al 100%) normalmente ya los tiene descontados. Si no restáramos tus vacaciones, tus horas anuales reales saldrían infladas por encima de lo que de verdad trabajas, y tu % de jornada parecería más alto de lo que es. Por defecto ponemos 22 días laborables (el mínimo legal), pero puedes cambiarlo si tu convenio da más.</p>
+        <p>Porque esos días no se trabajan, y la jornada de referencia de tu convenio (las horas al 100%) normalmente ya los tiene descontados. Si no restáramos tus vacaciones, tus horas anuales reales saldrían infladas por encima de lo que de verdad trabajas, y tu % de jornada parecería más alto de lo que es. Puedes indicarlas en días laborables (22 por defecto, el mínimo legal) o en días naturales (30 por defecto); si eliges naturales, convertimos automáticamente a laborables para el cálculo. Edítalo si tu convenio da más días.</p>
       </div>
       <div class="faq-item">
         <h3>¿Por qué necesito indicar mi comunidad autónoma?</h3>
@@ -671,11 +678,15 @@ function recalcular(){
 
   var vacaciones = parseInt(document.getElementById('vacaciones').value, 10);
   if (!vacaciones || vacaciones < 0){ vacaciones = 0; }
-  totalHoras = Math.max(0, totalHoras - vacaciones * horaMediaLaborable);
+  var vacacionesUnidad = document.getElementById('vacacionesUnidad').value;
+  var vacacionesLaborables = vacacionesUnidad === 'naturales' ? (vacaciones * 5 / 7) : vacaciones;
+  totalHoras = Math.max(0, totalHoras - vacacionesLaborables * horaMediaLaborable);
 
   document.getElementById('horasSemanaOut').textContent = formatNum(horasSemana) + ' h';
   document.getElementById('festivosExcluidosOut').textContent = festivosExcluidos + ' días';
-  document.getElementById('vacacionesOut').textContent = vacaciones + ' días';
+  document.getElementById('vacacionesOut').textContent = vacacionesUnidad === 'naturales'
+    ? vacaciones + ' naturales (≈' + formatNum(vacacionesLaborables) + ' laborables)'
+    : vacaciones + ' días';
   document.getElementById('horasAnualesOut').textContent = formatNum(totalHoras) + ' h';
 
   var pct = jornadaRef > 0 ? (totalHoras / jornadaRef * 100) : null;
@@ -704,7 +715,8 @@ function recalcular(){
   var resultado = document.getElementById('resultado');
   var html = '<p class="eyebrow-result">El resultado</p>';
   html += '<p class="big-number">' + formatNum(totalHoras) + ' h/año</p>';
-  html += '<p>Con este horario trabajarías <strong>' + formatNum(totalHoras) + ' horas al año</strong>, descontando los festivos reales de ' + selCcaa.value + ' en ' + ANIO + ' (' + festivosExcluidos + ' días festivos, más ' + locales + ' locales aproximados) y ' + vacaciones + ' días de vacaciones.</p>';
+  var vacacionesTexto = vacacionesUnidad === 'naturales' ? (vacaciones + ' días naturales de vacaciones (≈' + formatNum(vacacionesLaborables) + ' laborables)') : (vacaciones + ' días laborables de vacaciones');
+  html += '<p>Con este horario trabajarías <strong>' + formatNum(totalHoras) + ' horas al año</strong>, descontando los festivos reales de ' + selCcaa.value + ' en ' + ANIO + ' (' + festivosExcluidos + ' días festivos, más ' + locales + ' locales aproximados) y ' + vacacionesTexto + '.</p>';
   if (pct !== null){
     html += '<p>Eso equivale a una jornada del <strong>' + formatNum(pct) + ' %</strong> sobre las ' + jornadaRef.toLocaleString('es-ES') + ' horas/año de referencia a tiempo completo de tu convenio.</p>';
   } else {
@@ -755,6 +767,10 @@ function recalcular(){
 selCcaa.addEventListener('change', recalcular);
 document.getElementById('locales').addEventListener('input', recalcular);
 document.getElementById('vacaciones').addEventListener('input', recalcular);
+document.getElementById('vacacionesUnidad').addEventListener('change', function(){
+  document.getElementById('vacaciones').value = this.value === 'naturales' ? 30 : 22;
+  recalcular();
+});
 document.getElementById('jornadaRef').addEventListener('input', recalcular);
 document.getElementById('horasSemanaTotal').addEventListener('input', recalcular);
 document.getElementById('detalleDias').addEventListener('toggle', recalcular);
