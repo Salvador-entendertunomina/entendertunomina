@@ -81,6 +81,14 @@
         "@type": "Answer",
         "text": "No. Las guardias, la atención continuada y los complementos de jornada variable dependen mucho de cada empresa y convenio, y no se pueden generalizar en una herramienta sencilla. Si necesitas calcular esto con precisión para tu caso, puedo ayudarte en una consulta individual."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Cómo calcula el salario y el coste para la empresa?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Si indicas el salario bruto anual a jornada completa, lo prorrateamos según tu % de jornada y aplicamos los tipos generales de cotización a la Seguridad Social de régimen general (trabajador y empresa, según indefinido o temporal) para estimar la cuota del trabajador y el coste total para la empresa. No incluye IRPF, ni la cotización por accidentes de trabajo (varía según la actividad), ni complementos de convenio: es una estimación orientativa, no una nómina real."
+      }
     }
   ]
 }
@@ -238,6 +246,13 @@
   table.weekday-table input{max-width:150px;}
   .adv-note{font-size:12px;color:rgba(24,43,58,0.6);margin-top:10px;}
 
+  details.advanced{margin:6px 0 22px;border:1px dashed var(--line);border-radius:3px;padding:2px 16px;}
+  details.advanced summary{cursor:pointer;font-size:14px;color:var(--ledger);padding:12px 0;font-weight:500;list-style:none;display:flex;align-items:center;gap:8px;}
+  details.advanced summary::-webkit-details-marker{display:none;}
+  details.advanced summary::before{content:"+";font-family:'IBM Plex Mono',monospace;font-size:16px;}
+  details.advanced[open] summary::before{content:"–";}
+  details.advanced .adv-body{padding:4px 0 18px;}
+
   .disclaimer{
     background:#fff;
     border:1px solid var(--gold);
@@ -335,19 +350,32 @@
       <p class="field-error" id="errorLocales">El número de festivos locales no puede ser 0.</p>
 
       <p class="section-title" style="margin-top:20px;">2. Tu horario semanal</p>
-      <table class="weekday-table">
-        <thead><tr><th>Día</th><th>Horas trabajadas</th></tr></thead>
-        <tbody>
-          <tr><td>Lunes</td><td><input type="number" id="h0" step="0.5" min="0" value="6"></td></tr>
-          <tr><td>Martes</td><td><input type="number" id="h1" step="0.5" min="0" value="6"></td></tr>
-          <tr><td>Miércoles</td><td><input type="number" id="h2" step="0.5" min="0" value="6"></td></tr>
-          <tr><td>Jueves</td><td><input type="number" id="h3" step="0.5" min="0" value="6"></td></tr>
-          <tr><td>Viernes</td><td><input type="number" id="h4" step="0.5" min="0" value="6"></td></tr>
-          <tr><td>Sábado</td><td><input type="number" id="h5" step="0.5" min="0" value="0"></td></tr>
-          <tr><td>Domingo</td><td><input type="number" id="h6" step="0.5" min="0" value="0"></td></tr>
-        </tbody>
-      </table>
-      <p class="adv-note">Suma todos los tramos de ese día (por ejemplo, si trabajas mañana y tarde, indica el total de ambos). Si no trabajas un día, déjalo en 0 — puedes indicar horas en sábado o domingo si es tu caso.</p>
+      <div class="row">
+        <div>
+          <label for="horasSemanaTotal">Horas semanales</label>
+          <input type="number" id="horasSemanaTotal" step="0.5" min="0" value="30">
+        </div>
+      </div>
+      <p class="adv-note">Por defecto repartimos estas horas a partes iguales de lunes a viernes. Si tu horario varía según el día, ábrelo abajo y afínalo día a día.</p>
+
+      <details class="advanced" id="detalleDias">
+        <summary>Diferenciar horas por día</summary>
+        <div class="adv-body">
+          <table class="weekday-table">
+            <thead><tr><th>Día</th><th>Horas trabajadas</th></tr></thead>
+            <tbody>
+              <tr><td>Lunes</td><td><input type="number" id="h0" step="0.5" min="0" value="6"></td></tr>
+              <tr><td>Martes</td><td><input type="number" id="h1" step="0.5" min="0" value="6"></td></tr>
+              <tr><td>Miércoles</td><td><input type="number" id="h2" step="0.5" min="0" value="6"></td></tr>
+              <tr><td>Jueves</td><td><input type="number" id="h3" step="0.5" min="0" value="6"></td></tr>
+              <tr><td>Viernes</td><td><input type="number" id="h4" step="0.5" min="0" value="6"></td></tr>
+              <tr><td>Sábado</td><td><input type="number" id="h5" step="0.5" min="0" value="0"></td></tr>
+              <tr><td>Domingo</td><td><input type="number" id="h6" step="0.5" min="0" value="0"></td></tr>
+            </tbody>
+          </table>
+          <p class="adv-note">Suma todos los tramos de ese día (por ejemplo, si trabajas mañana y tarde, indica el total de ambos). Puedes indicar horas en sábado o domingo si es tu caso. Mientras esta opción esté abierta, usamos estos valores en lugar de las horas semanales de arriba.</p>
+        </div>
+      </details>
 
       <p class="section-title" style="margin-top:20px;">3. Jornada de referencia</p>
       <div class="row">
@@ -357,6 +385,21 @@
           </label>
           <input type="number" id="jornadaRef" placeholder="Ej: 1620" step="0.5">
           <div class="info-pop" id="infoRefPop">¿No conoces la jornada de referencia de tu convenio? Resérvame una consulta y lo revisamos juntos en directo. <a href="/consulta.html">Reservar consulta →</a></div>
+        </div>
+      </div>
+
+      <p class="section-title" style="margin-top:20px;">4. Salario (opcional)</p>
+      <div class="row cols-2">
+        <div>
+          <label for="salarioRef">Salario bruto anual a jornada completa (100%)</label>
+          <input type="number" id="salarioRef" placeholder="Ej: 24000" step="100" min="0">
+        </div>
+        <div>
+          <label for="tipoContrato">Tipo de contrato</label>
+          <select id="tipoContrato">
+            <option value="indefinido" selected>Indefinido</option>
+            <option value="temporal">Temporal</option>
+          </select>
         </div>
       </div>
 
@@ -380,13 +423,14 @@
       </div>
 
       <div id="resultado" class="result" style="display:none;"></div>
+      <div id="resultadoSalario" class="result" style="display:none;margin-top:0;"></div>
 
     </div>
 
     <div style="height:20px;"></div>
 
     <div class="disclaimer">
-      <strong>Antes de sacar conclusiones:</strong> este cálculo asume que repites el mismo horario semanal todas las semanas del año, salvo en los días festivos oficiales. No incluye guardias, atención continuada ni complementos de jornada variable —si tu empresa te asigna horas adicionales de este tipo, no están reflejadas aquí—. Los festivos locales de tu municipio se aplican como una aproximación (a las horas medias de tu horario entre semana), ya que no tienen fecha fija a nivel nacional. Esta herramienta es orientativa y no sustituye la revisión de tu convenio colectivo ni de tu contrato.
+      <strong>Antes de sacar conclusiones:</strong> este cálculo asume que repites el mismo horario semanal todas las semanas del año, salvo en los días festivos oficiales. No incluye guardias, atención continuada ni complementos de jornada variable —si tu empresa te asigna horas adicionales de este tipo, no están reflejadas aquí—. Los festivos locales de tu municipio se aplican como una aproximación (a las horas medias de tu horario entre semana), ya que no tienen fecha fija a nivel nacional. La estimación salarial aplica los tipos generales de cotización a la Seguridad Social (trabajador y empresa) de régimen general; no incluye IRPF, ni la cotización por accidentes de trabajo y enfermedades profesionales (que varía según la actividad de la empresa), ni complementos de convenio. Esta herramienta es orientativa y no sustituye la revisión de tu convenio colectivo ni de tu contrato.
     </div>
     <p class="more-tools"><a href="herramientas.html">← Ver el resto de calculadoras gratuitas</a></p>
   </div>
@@ -413,6 +457,10 @@
       <div class="faq-item">
         <h3>¿Esta calculadora incluye guardias o atención continuada?</h3>
         <p>No. Las guardias, la atención continuada y los complementos de jornada variable dependen mucho de cada empresa y convenio —esto es muy habitual en sanidad, por ejemplo— y no se pueden generalizar en una herramienta sencilla. Si necesitas calcular esto con precisión para tu caso, puedo ayudarte en una consulta individual.</p>
+      </div>
+      <div class="faq-item">
+        <h3>¿Cómo calcula el salario y el coste para la empresa?</h3>
+        <p>Si indicas el salario bruto anual a jornada completa, lo prorrateamos según tu % de jornada y aplicamos los tipos generales de cotización a la Seguridad Social de régimen general (trabajador y empresa, según indefinido o temporal) para estimar la cuota del trabajador y el coste total para la empresa. No incluye IRPF, ni la cotización por accidentes de trabajo (varía según la actividad), ni complementos de convenio: es una estimación orientativa, no una nómina real.</p>
       </div>
     </div>
    </div>
@@ -542,9 +590,17 @@ function recalcular(){
     errorLocales.style.display = 'none';
   }
 
-  var horasPorDia = diaIds.map(function(id){
-    return parseFloat(document.getElementById(id).value) || 0;
-  });
+  var detalleAbierto = document.getElementById('detalleDias').open;
+  var horasPorDia;
+  if (detalleAbierto){
+    horasPorDia = diaIds.map(function(id){
+      return parseFloat(document.getElementById(id).value) || 0;
+    });
+  } else {
+    var horasSemanaTotal = parseFloat(document.getElementById('horasSemanaTotal').value) || 0;
+    var horasDiaRepartidas = horasSemanaTotal / 5;
+    horasPorDia = [horasDiaRepartidas, horasDiaRepartidas, horasDiaRepartidas, horasDiaRepartidas, horasDiaRepartidas, 0, 0];
+  }
   var horasSemana = horasPorDia.reduce(function(a,b){return a+b;}, 0);
 
   var jornadaRef = parseFloat(document.getElementById('jornadaRef').value) || 0;
@@ -588,11 +644,47 @@ function recalcular(){
   resultado.className = 'result success';
   resultado.innerHTML = html;
   resultado.style.display = 'block';
+
+  var salarioRef = parseFloat(document.getElementById('salarioRef').value) || 0;
+  var tipoContrato = document.getElementById('tipoContrato').value;
+  var resultadoSalario = document.getElementById('resultadoSalario');
+
+  if (salarioRef > 0){
+    if (pct === null){
+      resultadoSalario.className = 'result info';
+      resultadoSalario.innerHTML = '<p class="eyebrow-result">Estimación salarial</p><p>Indica también la jornada de referencia (paso 3) para poder prorratear este salario según tu % de jornada.</p>';
+      resultadoSalario.style.display = 'block';
+    } else {
+      var ssTrabajadorTipo = 0.0470 + 0.0010 + 0.0015 + (tipoContrato === 'temporal' ? 0.0160 : 0.0155);
+      var ssEmpresaTipo = 0.2360 + 0.0060 + 0.0020 + 0.0075 + (tipoContrato === 'temporal' ? 0.0670 : 0.0550);
+      var salarioProporcional = salarioRef * (pct / 100);
+      var ssTrabajador = salarioProporcional * ssTrabajadorTipo;
+      var ssEmpresa = salarioProporcional * ssEmpresaTipo;
+      var costeEmpresa = salarioProporcional + ssEmpresa;
+
+      var eur = function(n){ return n.toLocaleString('es-ES', {style:'currency', currency:'EUR', maximumFractionDigits:0}); };
+
+      var htmlSal = '<p class="eyebrow-result">Estimación salarial</p>';
+      htmlSal += '<p class="big-number">' + eur(salarioProporcional) + '/año</p>';
+      htmlSal += '<p>Con un salario de <strong>' + eur(salarioRef) + '</strong> a jornada completa, tu <strong>' + formatNum(pct) + ' % de jornada</strong> equivale a un salario bruto anual estimado de <strong>' + eur(salarioProporcional) + '</strong>.</p>';
+      htmlSal += '<p>Seguridad Social del trabajador estimada (' + (tipoContrato === 'temporal' ? 'temporal' : 'indefinido') + '): <strong>' + eur(ssTrabajador) + '</strong>. Coste total estimado para la empresa (salario + SS empresa): <strong>' + eur(costeEmpresa) + '</strong>.</p>';
+      htmlSal += '<p>¿Quieres saber tu neto real? Usa la <a href="herramientas.html#bruto-neto">calculadora de bruto a neto</a>.</p>';
+      resultadoSalario.className = 'result success';
+      resultadoSalario.innerHTML = htmlSal;
+      resultadoSalario.style.display = 'block';
+    }
+  } else {
+    resultadoSalario.style.display = 'none';
+  }
 }
 
 selCcaa.addEventListener('change', recalcular);
 document.getElementById('locales').addEventListener('input', recalcular);
 document.getElementById('jornadaRef').addEventListener('input', recalcular);
+document.getElementById('horasSemanaTotal').addEventListener('input', recalcular);
+document.getElementById('detalleDias').addEventListener('toggle', recalcular);
+document.getElementById('salarioRef').addEventListener('input', recalcular);
+document.getElementById('tipoContrato').addEventListener('change', recalcular);
 diaIds.forEach(function(id){
   document.getElementById(id).addEventListener('input', recalcular);
 });
