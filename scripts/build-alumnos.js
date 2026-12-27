@@ -49,6 +49,7 @@ function decrypt(p, password) {
   d.setAuthTag(all.subarray(all.length - 16));
   return Buffer.concat([d.update(all.subarray(0, all.length - 16)), d.final()]).toString('utf8');
 }
+const MD_FORO = fs.readFileSync(path.join(__dirname, 'md-foro.js'), 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 function shell(nombre, payload) {
@@ -143,6 +144,11 @@ function shell(nombre, payload) {
   #content details.qa[open] summary::after{content:'–';}
   #content details.qa .resp{padding:0 18px 16px;color:var(--ink);} #content details.qa .resp p{margin:.5em 0;}
   #content details.qa .meta{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.06em;color:var(--ink-soft);}
+  #content .md h4{font-family:'Fraunces',serif;font-size:1.05rem;margin:1.1em 0 .3em;color:var(--ledger-deep);}
+  #content .md p{margin:.5em 0;} #content .md ul,#content .md ol{margin:.4em 0 .6em;padding-left:1.4em;} #content .md li{margin:.2em 0;}
+  #content .md .nota{background:#F6EEDD;border-left:3px solid var(--gold);padding:8px 12px;margin:.7em 0;border-radius:3px;}
+  #content .md .tabla{overflow-x:auto;margin:.6em 0;} #content .md table{font-size:.9rem;} #content .md th{background:var(--paper-deep);}
+  #content .md a{color:var(--ledger);word-break:break-all;}
   #content .qa-vacio{color:var(--ink-soft);font-style:italic;}
   #content .qa-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:var(--ink);border-radius:3px;padding:2px 6px;margin-right:8px;vertical-align:middle;}
   .foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:.84rem;color:var(--ink-soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}
@@ -216,13 +222,14 @@ function shell(nombre, payload) {
       btn.disabled=false;
     });
   }
+  ${MD_FORO}
   var RESP='https://fzyaxwjeolelgyiceado.supabase.co/functions/v1/respuestas-alumno';
   function qaItem(x){
     var d=document.createElement('details');d.className='qa';
     var sm=document.createElement('summary'),sp=document.createElement('span');
         sp.appendChild(document.createTextNode(x.pregunta));sm.appendChild(sp);d.appendChild(sm);
     var r=document.createElement('div');r.className='resp';
-    String(x.publicada||'').split(/\\n\\s*\\n/).forEach(function(par){if(!par.trim())return;var p=document.createElement('p');p.textContent=par.trim();r.appendChild(p);});
+    r.appendChild(mdForo(x.publicada));
     if(x.etiqueta||x.published_at){var m=document.createElement('p');m.className='meta';
       var f=x.published_at?new Date(x.published_at):null,M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
       m.textContent=[x.etiqueta,f?'Respondida el '+f.getDate()+' '+M[f.getMonth()]:''].filter(Boolean).join(' · ');r.appendChild(m);}
